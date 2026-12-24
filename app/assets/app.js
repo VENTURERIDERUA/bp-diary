@@ -25,7 +25,7 @@
     for (const e of document.querySelectorAll('[data-i]')) e.textContent = L.fill(T[e.dataset.i], T);
     for (const e of document.querySelectorAll('[data-ia]')) e.setAttribute('aria-label', T[e.dataset.ia]);
     for (const e of document.querySelectorAll('[data-ip]')) { e.placeholder = T[e.dataset.ip]; e.setAttribute('aria-label', T[e.dataset.ip]); }
-    $('l-height').textContent = `${T.height}, ${L.cm}`; $('l-weight').textContent = `${T.weightNow}, ${L.kg}`;
+    $('l-height').textContent = `${T.height}, ${L.cm}`; $('l-weight').textContent = `${T.weightNow}, ${L.kg}`; $('l-low').textContent = `${T.pBelow}, ${T.bpm}`; $('l-high').textContent = `${T.pAbove}, ${T.bpm}`;
     const opts = (first) => first + C.LANGS.map((x) => `<option value="${x[0]}">${x[1]}</option>`).join('');
     $('s-lang').innerHTML = opts(`<option value="auto">${esc(T.auto)}</option>`); $('s-lang').value = s;
     $('rep1').innerHTML = opts(''); $('rep2').innerHTML = opts(`<option value="">${esc(T.none)}</option>`);
@@ -140,8 +140,12 @@
     if (!persist()) return;
     $('note').blur();
     resetEntry(); draw();
-    toast(`${L.pair(editing ? T.changed : T.saved, `${v.sys}/${v.dia}`)} · ${T[C.classify(v.sys, v.dia)]}`, T.undo, () => { undo(); C.sortReadings(data.readings); persist(); draw(); });
-    if (!editing && (v.sys >= 180 || v.dia >= 110)) ask(T.highT, (C.isRest(fields, data.tags) ? '' : T.highA + '\n\n') + T.highX, T.ok);
+    toast(`${L.pair(editing ? T.changed : T.saved, `${v.sys}/${v.dia}`)} · ${T[C.classify(v.sys, v.dia)]}${pulseText(fields, L)}`, T.undo, () => { undo(); C.sortReadings(data.readings); persist(); draw(); });
+    if (editing) return;
+    const alarm = C.pulseAlarm(fields, data.tags, data.settings.pulse), pulse = alarm && `${T[PF[alarm]]}: ${v.pulse}`;
+    /* The advice for very high pressure covers the pulse too, so there is only one message. */
+    if (v.sys >= 180 || v.dia >= 110) ask(T.highT, (C.isRest(fields, data.tags) ? '' : T.highA + '\n\n') + (pulse ? pulse + '\n\n' : '') + T.highX, T.ok);
+    else if (alarm) ask(pulse, T.pX, T.ok);
   }
   function startEdit(id) {
     const r = data.readings.find((x) => x.id === id);
@@ -177,6 +181,11 @@
   const target = () => C.TARGETS[data.settings.target];
   const current = () => C.inPeriod(data.readings, ui.period, new Date());
   const chip = (r) => `<span class="bp c-${C.classify(r.sys, r.dia)}">${r.sys}/${r.dia}</span>`;
+  const PF = { low: 'pLow', high: 'pHigh' };
+  const flag = (r) => C.pulseFlag(r, data.tags, data.settings.pulse);
+  const pulseText = (r, A) => (flag(r) ? ' · ' + A.T[PF[flag(r)]] : '');
+  const pulseNum = (r, arrow) => (r.pulse == null ? '–' : flag(r) ? `<span class="pf">${r.pulse}${arrow ? (flag(r) === 'low' ? ' ↓' : ' ↑') : ''}</span>` : r.pulse);
+  const pulseRange = (A) => A.range(data.settings.pulse.low, data.settings.pulse.high);
   const pair = (a) => (a ? `${a.sys}/${a.dia}` : '–');
   const cat = (a, text) => `<span class="cat c-${C.classify(a.sys, a.dia)}"><i class="dot"></i>${text || T[C.classify(a.sys, a.dia)]}</span>`;
   const noneHere = () => { const x = data.readings.length ? [T.noneT, T.noneX] : [T.emptyT, T.emptyX]; return `<div class="empty-state"><h2>${x[0]}</h2><p>${x[1]}</p></div>`; };
@@ -200,8 +209,8 @@
       const d = r.t.slice(0, 10);
       if (d !== day) { day = d; h += `<p class="day">${esc(dayName(r.t))}</p>`; }
       const more = r.tags.map(L.tag).concat(r.note || []).map((x) => `<bdi>${esc(x)}</bdi>`).join(' · ');
-      h += `<button class="item${ui.edit === r.id ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="line"><time>${r.t.slice(11)}</time>${chip(r)}<span class="p">${r.pulse == null ? '–' : r.pulse}<small>${T.pulse}</small></span>
-        <span class="d">${T[C.classify(r.sys, r.dia)]}${more ? `<br><i>${more}</i>` : ''}</span></span></button>`;
+      h += `<button class="item${ui.edit === r.id ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="line"><time>${r.t.slice(11)}</time>${chip(r)}<span class="p">${pulseNum(r)}<small>${T.pulse}</small></span>
+        <span class="d">${T[C.classify(r.sys, r.dia)]}${pulseText(r, L)}${more ? `<br><i>${more}</i>` : ''}</span></span></button>`;
     }
     if (list.length > ui.shown) h += `<button class="btn more" data-a="more">${T.more}</button>`;
     el.innerHTML = h;
@@ -220,7 +229,7 @@
     const group = (key, by) => {
       const m = new Map(), calm = asc.filter((r) => C.isRest(r, data.tags));
       for (const r of calm.length ? calm : asc) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
-      return { pts: Array.from(m).map((x) => Object.assign(C.average(x[1]), { t: x[0] + 'T00:00' })), by };
+      return { pts: Array.from(m).map((x) => Object.assign(C.average(x[1]), { t: x[0] + 'T00:00', active: !calm.length })), by };
     };
     const day = group((r) => r.t.slice(0, 10), 'avgDay');
     if (day.pts.length <= max) return day;
@@ -229,10 +238,10 @@
   }
   const PL = 38, PR = 40;
   function chart(P, W, kind, A) {
-    const H = kind === 'bp' ? 300 : 150, top = 12, B = 24, pts = P.pts, t = target(), vals = [];
+    const H = kind === 'bp' ? 300 : 150, top = 12, B = 24, pts = P.pts, t = target(), lim = data.settings.pulse, lines = kind === 'bp' ? [t.s, t.d] : [lim.high, lim.low], vals = [];
     for (const p of pts) { if (kind === 'bp') vals.push(p.sys, p.dia); else if (p.pulse != null) vals.push(p.pulse); }
     if (!vals.length) return '';
-    if (kind === 'bp') vals.push(t.s, t.d);
+    vals.push(lines[0], lines[1]);
     const lo = Math.floor((Math.min.apply(null, vals) - 4) / 20) * 20, hi = Math.ceil((Math.max.apply(null, vals) + 4) / 20) * 20;
     const slot = Math.min(46, (W - PL - PR) / pts.length), x = (i) => PL + slot * (i + 0.5), y = (v) => top + ((hi - v) / (hi - lo)) * (H - top - B);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(kind === 'bp' ? A.T.bp : A.T.pulse)}">`;
@@ -243,12 +252,13 @@
     if (kind === 'bp') {
       const w = Math.max(3, Math.min(12, slot * 0.55));
       pts.forEach((p, i) => { s += `<rect class="c-${C.classify(p.sys, p.dia)}" x="${x(i) - w / 2}" y="${y(p.sys)}" width="${w}" height="${y(p.dia) - y(p.sys)}" rx="${Math.min(4, w / 2)}"/>`; });
-      for (const v of [t.s, t.d]) s += `<line class="goal" x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}"/><text class="goalt" x="${W - PR + 6}" y="${y(v) + 4}">${v}</text>`;
     } else {
       const pp = pts.map((p, i) => [x(i), p.pulse]).filter((p) => p[1] != null);
       s += `<polyline class="pl" points="${pp.map((p) => `${p[0]},${y(p[1])}`).join(' ')}"/>`;
       if (slot >= 9) s += pp.map((p) => `<circle class="pd" cx="${p[0]}" cy="${y(p[1])}" r="5"/>`).join('');
     }
+    for (const v of lines) s += `<line class="goal" x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}"/><text class="goalt" x="${W - PR + 6}" y="${y(v) + 4}">${v}</text>`;
+    if (kind === 'pulse') pts.forEach((p, i) => { if (flag(p)) s += `<circle class="pr" cx="${x(i)}" cy="${y(p.pulse)}" r="6"/>`; });
     return s + `<line class="cur" x1="0" x2="0" y1="${top}" y2="${H - B}" visibility="hidden"/></svg>`;
   }
   const HOURS = [['morning', '4', '12'], ['day', '12', '18'], ['evening', '18', '4']];
@@ -260,7 +270,7 @@
     P = points(list, Math.floor((W - PL - PR) / 7)); P.W = W;
     const s = C.stats(list, data.tags, target()), max = Math.max.apply(null, s.counts.map((x) => x.n)), pulse = chart(P, W, 'pulse', L);
     el.innerHTML = `<p class="ch first">${T.bp}, ${T.mm}</p><p class="pick" id="pick">${T.bars} ${P.by ? T[P.by] + ' ' : ''}${T.dash}</p>
-      <div class="chart">${chart(P, W, 'bp', L)}</div>${pulse ? `<p class="ch">${T.pulse}, ${T.bpm}</p><div class="chart">${pulse}</div>` : ''}
+      <div class="chart">${chart(P, W, 'bp', L)}</div>${pulse ? `<p class="ch">${T.pulse}, ${T.bpm}</p><p class="hint">${T.pHint}</p><div class="chart">${pulse}</div>` : ''}
       <p class="ch">${T.counts}</p>
       <div class="dist">${s.counts.filter((x) => x.n || x.id !== 'low').map((x) => `<span>${T[x.id]}</span><div><i class="c-${x.id}" style="width:${(100 * x.n) / max}%"></i></div><b>${x.n}</b>`).join('')}</div>
       <p class="ch">${T.byTime}</p>
@@ -274,7 +284,7 @@
     const i = Math.max(0, Math.min(P.pts.length - 1, Math.floor((((e.clientX - b.left) * W) / b.width - PL) / slot))), p = P.pts[i], X = PL + slot * (i + 0.5);
     for (const l of $('t-chart').querySelectorAll('.cur')) { l.setAttribute('x1', X); l.setAttribute('x2', X); l.setAttribute('visibility', 'visible'); }
     const when = P.by ? `${T.avg}, ${P.by === 'avgMonth' ? L.month(p.t) : P.by === 'avgWeek' ? `${L.date(p.t)} – ${L.date(weekEnd(p.t))}` : L.date(p.t)} · ${L.pair(T.readings, p.n)}` : `${dayName(p.t)}, ${p.t.slice(11)}`;
-    $('pick').innerHTML = `<b>${pair(p)}${p.pulse != null ? ` · ${T.pulse} ${p.pulse}` : ''}</b> · ${T[C.classify(p.sys, p.dia)]}<br>${esc(when)}${p.tags && p.tags.length ? ' · ' + esc(p.tags.map(L.tag).join(', ')) : ''}`;
+    $('pick').innerHTML = `<b>${pair(p)}${p.pulse != null ? ` · ${T.pulse} ${p.pulse}` : ''}</b> · ${T[C.classify(p.sys, p.dia)]}${pulseText(p, L)}<br>${esc(when)}${p.tags && p.tags.length ? ' · ' + esc(p.tags.map(L.tag).join(', ')) : ''}`;
   }
   $('t-chart').addEventListener('pointerdown', pick);
   $('t-chart').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) pick(e); });
@@ -294,8 +304,8 @@
     const first = list[list.length - 1].t, lastT = list[0].t, t = target(), s = C.stats(list, data.tags, t), RP = points(list, 88);
     const per = (X) => (X.date(first) === X.date(lastT) ? X.date(first) : `${X.date(first)} – ${X.date(lastT)}`), now = C.stamp(new Date());
     const W = C.body(data, first.slice(0, 10), ui.period.kind === 'custom' ? ui.period.to : '');
-    const catCell = (r) => line((X) => X.T[C.classify(r.sys, r.dia)]), th = (a) => `<thead><tr>${a.map((f) => `<th>${f ? line(f) : ''}</th>`).join('')}</tr></thead>`;
-    const avgRow = (f, a) => `<tr><td>${line(f)}</td><td>${a ? chip(a) : '–'}</td><td>${a && a.pulse != null ? a.pulse : '–'}</td><td>${a ? catCell(a) : '–'}</td><td>${a ? a.n : 0}</td></tr>`;
+    const catCell = (r) => line((X) => X.T[C.classify(r.sys, r.dia)] + pulseText(r, X)), th = (a) => `<thead><tr>${a.map((f) => `<th>${f ? line(f) : ''}</th>`).join('')}</tr></thead>`;
+    const avgRow = (f, a) => `<tr><td>${line(f)}</td><td>${a ? chip(a) : '–'}</td><td>${a ? pulseNum(a, true) : '–'}</td><td>${a ? catCell(a) : '–'}</td><td>${a ? a.n : 0}</td></tr>`;
     const span = (X, k) => s[k] && `${X.T[k]} ${X.range(s[k][0], s[k][1])}`;
     el.innerHTML = `<h1>${line((X) => X.T.app)}</h1>
       ${S.name ? `<p dir="auto"><b>${esc(S.name)}</b></p>` : ''}${S.year ? para((X) => X.pair(X.T.born, esc(S.year))) : ''}
@@ -305,11 +315,11 @@
       <div class="keep"><h2>${line((X) => X.T.avg)}</h2>
       <table>${th([null, (X) => `${X.T.bp}, ${X.T.mm}`, (X) => `${X.T.pulse}, ${X.T.bpm}`, (X) => X.T.cat, (X) => X.T.readings])}<tbody>
       ${avgRow((X) => X.T.whole, s.avg)}${HOURS.map((h) => avgRow((X) => `${X.T[h[0]]} (${X.range(h[1], h[2])})`, s[h[0]])).join('')}</tbody></table>
-      <div class="gap">${para((X) => dot([s.target != null && X.pair(X.T.inGoal, s.target + '%'), X.pair(X.T.range, [span(X, 'sys'), span(X, 'dia'), span(X, 'pulse')].filter(Boolean).join(', '))]))}${s.active ? para((X) => X.fill(X.T.excl, { n: s.active })) : ''}</div></div>
+      <div class="gap">${para((X) => dot([s.target != null && X.pair(X.T.inGoal, s.target + '%'), X.pair(X.T.range, [span(X, 'sys'), span(X, 'dia'), span(X, 'pulse')].filter(Boolean).join(', '))]))}${s.pulse || s.active ? para((X) => dot([s.pulse && X.fill(X.T.pOut, { r: pulseRange(X), n: list.filter((r) => flag(r) && C.isRest(r, data.tags)).length }), s.active && X.fill(X.T.excl, { n: s.active })])) : ''}</div></div>
       <div class="keep"><h2>${line((X) => X.T.trend)}</h2><div class="chart">${chart(RP, 700, 'bp', A)}</div>${para((X) => (RP.by ? X.T[RP.by] + ' ' : '') + X.T.dash)}</div>
       <h2>${line((X) => X.T.readings)}</h2>
       <table>${th([(X) => X.T.date, (X) => X.T.time, (X) => X.T.bp, (X) => X.T.pulse, (X) => X.T.cat, (X) => X.T.circ])}<tbody>
-      ${list.map((r) => `<tr><td class="nw">${A.date(r.t)}</td><td>${r.t.slice(11)}</td><td>${chip(r)}</td><td>${r.pulse == null ? '–' : r.pulse}</td><td>${catCell(r)}</td><td>${r.tags.length ? line((X) => esc(r.tags.map(X.tag).join('; '))) : ''}${r.note ? `<span class="note-line" dir="auto">${esc(r.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table>
+      ${list.map((r) => `<tr><td class="nw">${A.date(r.t)}</td><td>${r.t.slice(11)}</td><td>${chip(r)}</td><td>${pulseNum(r, true)}</td><td>${catCell(r)}</td><td>${r.tags.length ? line((X) => esc(r.tags.map(X.tag).join('; '))) : ''}${r.note ? `<span class="note-line" dir="auto">${esc(r.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table>
       <div class="foot">${para((X) => X.fill(X.T.foot, X.T))}<p dir="ltr">${C.CLASSES.map((c) => `${c.sys} / ${c.dia}`).slice(1).join(' · ')}</p>${para((X) => X.pair(X.T.made, X.date(now)))}</div>`;
   }
   $('rep1').onchange = (e) => { const S = data.settings; S.rep1 = e.target.value; if (S.rep2 === S.rep1) S.rep2 = ''; persist(); draw(); };
@@ -342,6 +352,7 @@
     const S = data.settings, set = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
     for (const k of ['name', 'year', 'health']) set('s-' + k, S[k]);
     set('s-height', S.height ? L.num(S.height) : '');
+    for (const k of ['low', 'high']) set('s-' + k, S.pulse[k]);
     const B = C.body(data);
     $('bmi').innerHTML = B.bmi ? `${T.bmi} <b>${L.num(B.bmi.value)}</b> ${T[B.bmi.key]}` : '';
     $('s-weights').innerHTML = data.weights.slice(0, 5).map((w) => { const x = C.bmi(S.height, w.kg); return `<div class="tagrow"><span>${L.pair(L.date(w.d), `${L.num(w.kg)} ${L.kg}`)}${x ? ` · ${T.bmi} ${L.num(x.value)}` : ''}</span><button class="btn danger" data-d="${w.d}">${T.remove}</button></div>`; }).join('');
@@ -362,6 +373,11 @@
     const t = e.target.value.trim(), v = t ? C.parseBody(t, 'height') : null;
     if (t && !v) { limits(`${T.height}, ${L.cm}`, C.BODY.height); e.target.value = data.settings.height ? L.num(data.settings.height) : ''; return; }
     data.settings.height = v; persist(); drawSettings();
+  };
+  for (const k of ['low', 'high']) $('s-' + k).onchange = (e) => {
+    const t = e.target.value.trim(), r = C.PULSE[k + 'Range'], n = t ? Number(t) : C.PULSE[k];
+    if (Number.isInteger(n) && n >= r[0] && n <= r[1]) { data.settings.pulse[k] = n; persist(); } else limits($('l-' + k).textContent, r);
+    e.target.value = data.settings.pulse[k];
   };
   const addWeight = (w) => { data.weights = data.weights.filter((x) => x.d !== w.d); data.weights.push(w); data.weights.sort((a, b) => (a.d < b.d ? 1 : -1)); };
   $('weightForm').onsubmit = (e) => {

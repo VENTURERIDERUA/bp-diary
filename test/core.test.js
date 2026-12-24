@@ -45,6 +45,15 @@ test('statistics leave out exertion', () => {
   const s = C.stats([r('2026-12-01T08:00', 130, 80, []), r('2026-12-01T19:00', 170, 90, ['#run']), r('2026-12-01T21:00', 120, 70, ['#bed'])], C.emptyData().tags, C.TARGETS.general);
   assert.equal(s.avg.sys, 125); assert.equal(s.active, 1); assert.equal(s.evening.sys, 120); assert.deepEqual(s.sys, [120, 170]); assert.equal(s.target, 100);
 });
+test('pulse: limits, exertion, advice', () => {
+  const tags = C.emptyData().tags, d = C.emptyData().settings.pulse, f = (p, t, l) => { const r = { pulse: p, tags: t || [] }; return C.pulseFlag(r, tags, l || d) + '/' + C.pulseAlarm(r, tags, l || d); };
+  for (const [p, want] of [[null, '/'], [39, 'low/low'], [40, 'low/'], [49, 'low/'], [50, '/'], [100, '/'], [101, 'high/'], [129, 'high/'], [130, 'high/high']]) assert.equal(f(p), want, String(p));
+  assert.equal(f(150, ['#run']), '/'); assert.equal(f(150, ['#wake', '#coffee']), '/'); assert.equal(f(150, ['#wake']), 'high/high'); assert.equal(f(38, ['#run']), 'low/low');
+  assert.equal(f(130, [], { low: 40, high: 130 }), 'high/high'); assert.equal(f(110, [], { low: 60, high: 120 }), '/'); assert.equal(f(55, [], { low: 60, high: 120 }), 'low/');
+  assert.deepEqual(C.normalize({ settings: { pulse: { low: 55, high: 'x' } } }).settings.pulse, { low: 55, high: 100 }); assert.deepEqual(C.normalize({ settings: { pulse: { low: 10, high: 400 } } }).settings.pulse, { low: 50, high: 100 });
+  const x = C.emptyData(); C.merge(x, { readings: [], settings: { pulse: { low: 45, high: 110 } } }); assert.deepEqual(x.settings.pulse, { low: 45, high: 110 });
+  C.merge(x, { readings: [], settings: { pulse: { low: 60, high: 90 } } }); assert.deepEqual(x.settings.pulse, { low: 45, high: 110 }, 'own limits stay');
+});
 test('CSV', () => {
   const l = [{ id: '1', t: '2026-12-01T08:00', sys: 130, dia: 80, pulse: null, tags: ['#wake'], note: '=1+1, "x"' }];
   assert.match(C.toCSV(l, C.lang('en')), /2026-12-01,08:00,130,80,,High-normal,Right after waking up,"'=1\+1, ""x"""/);

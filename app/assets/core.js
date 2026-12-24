@@ -96,6 +96,18 @@
       change: last && first && first !== last ? { from: first.d, kg: Math.round((last.kg - first.kg) * 10) / 10 } : null };
   }
 
+  /* Resting pulse. WHO has no categories for it: 60–100 is the usual clinical range, and the default lower limit is 50
+     because trained people and some medicines have a slower pulse. The limits can be changed; the advice to measure
+     again (below 40, from 130) cannot. A fast pulse after exertion, coffee or stress is expected and not marked. */
+  const PULSE = { low: 50, high: 100, lowRange: [40, 70], highRange: [80, 130], alarmLow: 40, alarmHigh: 130 };
+  const pulseLimits = (x) => { const ok = (v, r, d) => (Number.isInteger(v) && v >= r[0] && v <= r[1] ? v : d); return { low: ok(x && x.low, PULSE.lowRange, PULSE.low), high: ok(x && x.high, PULSE.highRange, PULSE.high) }; };
+  function pulseFlag(r, tags, lim) {
+    if (r.pulse == null) return '';
+    if (r.pulse < lim.low) return 'low';
+    return (r.pulse > lim.high || r.pulse >= PULSE.alarmHigh) && !r.active && isRest({ tags: r.tags || [] }, tags) ? 'high' : '';
+  }
+  const pulseAlarm = (r, tags, lim) => { const f = pulseFlag(r, tags, lim); return (f === 'low' && r.pulse < PULSE.alarmLow) || (f === 'high' && r.pulse >= PULSE.alarmHigh) ? f : ''; };
+
   const LIMITS = { sys: [60, 280], dia: [30, 180], pulse: [30, 230] };
   /* Returns null or { field, order }: order means systolic is not above diastolic, otherwise the value is missing or out of limits. */
   function validate(v) {
@@ -115,7 +127,7 @@
   const emptyData = () => ({
     v: 2, readings: [], weights: [], lastBackup: '',
     tags: TAGS.map((t) => ({ name: '#' + t[0], rest: !!t[1] })),
-    settings: { lang: 'auto', rep1: '', rep2: '', name: '', year: '', health: '', target: 'general', theme: 'auto', height: null },
+    settings: { lang: 'auto', rep1: '', rep2: '', name: '', year: '', health: '', target: 'general', theme: 'auto', height: null, pulse: pulseLimits() },
   });
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const sortReadings = (list) => list.sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : a.id < b.id ? 1 : -1));
@@ -149,7 +161,7 @@
       lang: isLang(s.lang) ? s.lang : 'auto', rep1: isLang(s.rep1) ? s.rep1 : '', rep2: isLang(s.rep2) ? s.rep2 : '',
       name: str(s.name, 100), year: str(s.year, 4), health: str(s.health, 1000),
       target: TARGETS[s.target] ? s.target : 'general', theme: ['auto', 'light', 'dark'].includes(s.theme) ? s.theme : 'auto',
-      height: parseBody(s.height, 'height'),
+      height: parseBody(s.height, 'height'), pulse: pulseLimits(s.pulse),
     };
     const days = new Set();
     for (const w of Array.isArray(raw.weights) ? raw.weights : []) {
@@ -177,6 +189,7 @@
     for (const w of inc.weights) if (!cur.weights.some((x) => x.d === w.d)) cur.weights.push(w);
     cur.weights.sort((a, b) => (a.d < b.d ? 1 : -1));
     for (const k of ['name', 'year', 'health', 'height']) if (!cur.settings[k]) cur.settings[k] = inc.settings[k];
+    for (const k of ['low', 'high']) if (cur.settings.pulse[k] === PULSE[k]) cur.settings.pulse[k] = inc.settings.pulse[k];
     return added;
   }
 
@@ -216,5 +229,5 @@
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  return { LANGS, detect, lang, CLASSES, TARGETS, LIMITS, BODY, classify, validate, parseBody, bmi, body, emptyData, normalize, merge, sortReadings, isRest, inPeriod, average, stats, toCSV, esc, stamp, parse, newId };
+  return { LANGS, detect, lang, CLASSES, TARGETS, LIMITS, BODY, PULSE, pulseFlag, pulseAlarm, classify, validate, parseBody, bmi, body, emptyData, normalize, merge, sortReadings, isRest, inPeriod, average, stats, toCSV, esc, stamp, parse, newId };
 });

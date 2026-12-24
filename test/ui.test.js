@@ -13,6 +13,7 @@ function sample(days, set) {
     const s = C.stamp(new Date(2026, 11, 24 - i)).slice(0, 10), lift = Math.round((i / days) * 14), add = (id, h, a, b, c, tag, note) => d.readings.push({ id: id + i, t: `${s}T${h}:${String(rnd(50)).padStart(2, '0')}`, sys: a, dia: b, pulse: c, tags: [tag], note });
     add('m', '07', 124 + lift + rnd(10), 78 + Math.round(lift / 2) + rnd(8), 58 + rnd(9), '#wake', i === 3 ? 'Slept badly, <b>hot</b> 😴' : '');
     add('e', '21', 116 + lift + rnd(11), 74 + rnd(9), 62 + rnd(9), '#bed', '');
+    if (i % 9 === 2) add('p', '12', 122, 78, i % 2 ? 46 : 108, '#rest', '');
     if (i % 4 === 1) add('r', '18', 146 + rnd(24), 80 + rnd(9), 108 + rnd(30), '#run', '5 km');
   }
   d.weights = [{ d: '2026-12-20', kg: 84.5 }, { d: '2026-12-01', kg: 86 }];
@@ -54,6 +55,19 @@ function sample(days, set) {
     await keys(p, '12080'); await p.click('#save'); assert.match(await p.textContent('#toast'), /future/); await p.click('#whenNow');
     await keys(p, ['clear', ...'185115']); await p.click('#save'); assert.match(await p.textContent('#dlg'), /emergency number/); await p.click('#dlg [value=yes]');
     await p.evaluate(() => { window.failSave = true; }); await keys(p, '1207060'); await p.click('#save'); assert.match(await p.textContent('#dlg'), /Could not save/);
+
+    p = await open(null, [1280, 752]);
+    const add = async (n, tag) => { await keys(p, n); if (tag) await p.click(`#chips [data-n="${tag}"]`); await p.click('#save'); };
+    await add('12080104'); assert.match(await p.textContent('#toast'), /Fast pulse/); assert.equal(await p.isVisible('#dlg'), false);
+    await add('12080140', '#run'); assert.doesNotMatch(await p.textContent('#toast'), /pulse/); assert.equal(await p.isVisible('#dlg'), false);
+    await add('12080135'); assert.match(await p.textContent('#dlg'), /Fast pulse: 135.*dizziness/s); await p.click('#dlg [value=yes]');
+    await add('1208038'); assert.match(await p.textContent('#dlg'), /Slow pulse: 38/); await p.click('#dlg [value=yes]');
+    await add('19080138'); assert.match(await p.textContent('#dlg'), /Very high reading.*Fast pulse: 138.*emergency/s); await p.click('#dlg [value=yes]');
+    assert.deepEqual(await p.$$eval('.item .pf', (x) => x.map((e) => e.textContent).sort()), ['104', '135', '138', '38']); await shot(p, 'pulse-journal');
+    await tab(p, 'chart'); assert.equal(await p.locator('.chart .pr').count(), 4); await shot(p, 'pulse-chart');
+    await tab(p, 'report'); assert.match(await p.textContent('#report'), /Resting pulse outside 50–100 bpm: 4/); assert.match(await p.textContent('#report'), /38 ↓/); await shot(p, 'pulse-report'); { const x = await pdf(p); if (out) fs.writeFileSync(path.join(out, 'pulse.pdf'), x); }
+    await tab(p, 'settings'); await p.fill('#s-high', '300'); await p.press('#s-high', 'Tab'); assert.match(await p.textContent('#toast'), /80–130/); assert.equal(await p.inputValue('#s-high'), '100');
+    await p.fill('#s-high', '110'); await p.press('#s-high', 'Tab'); assert.equal((await db(p)).settings.pulse.high, 110); await tab(p, 'journal'); assert.equal(await p.locator('.item .pf').count(), 3);
 
     const D = sample(24); p = await open(D, [1280, 752]);
     assert.equal(await p.locator('.item b').count(), 0, 'a note does not become markup');

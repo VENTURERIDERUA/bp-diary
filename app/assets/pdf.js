@@ -104,7 +104,7 @@
       const rows = Array.from(el.rows), widths = COLS[rows[0].cells.length].map((k) => k * CW), PAD = 4;
       const measure = (tr) => {
         const head = !!tr.closest('thead');
-        const cells = Array.from(tr.cells).map((td, i) => { const chip = td.querySelector('.bp'); return chip ? { chip } : { ls: lines(td, widths[i] - 8, head, head ? 8.5 : 9, 7.8) }; });
+        const cells = Array.from(tr.cells).map((td, i) => { const chip = td.querySelector('.bp'); return chip ? { chip } : { ls: lines(td, widths[i] - 8, head || !!td.querySelector('.pf'), head ? 8.5 : 9, 7.8) }; });
         return { head, cells, h: Math.max.apply(null, cells.map((c) => (c.chip ? 15 : height(c.ls)))) + 2 * PAD };
       };
       const paint = (r) => {
