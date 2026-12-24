@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Buku harian tensi</string>
+    <string name="webview">Perbarui “Android System WebView” atau Chrome di toko aplikasi, lalu buka lagi aplikasi ini.</string>
+</resources>

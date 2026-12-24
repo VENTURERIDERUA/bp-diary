@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">रक्तचाप डायरी</string>
+    <string name="webview">ऐप स्टोर में “Android System WebView” या Chrome अपडेट करें, फिर ऐप दोबारा खोलें।</string>
+</resources>

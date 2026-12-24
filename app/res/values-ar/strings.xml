@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مفكرة ضغط الدم</string>
+    <string name="webview">حدّث «Android System WebView» أو Chrome من متجر التطبيقات ثم افتح التطبيق مرة أخرى.</string>
+</resources>

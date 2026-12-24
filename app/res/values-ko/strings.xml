@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">혈압 일기</string>
+    <string name="webview">앱 스토어에서 ‘Android System WebView’ 또는 Chrome을 업데이트한 뒤 앱을 다시 여세요.</string>
+</resources>

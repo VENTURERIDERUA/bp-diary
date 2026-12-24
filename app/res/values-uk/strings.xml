@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Щоденник тиску</string>
+    <string name="webview">Оновіть «Android System WebView» або Chrome у магазині застосунків і відкрийте застосунок знову.</string>
+</resources>

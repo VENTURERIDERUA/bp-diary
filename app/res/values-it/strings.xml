@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Diario della pressione</string>
+    <string name="webview">Aggiorni «Android System WebView» o Chrome nel suo app store, poi riapra l’app.</string>
+</resources>

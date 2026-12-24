@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tansiyon günlüğü</string>
+    <string name="webview">Uygulama mağazasından “Android System WebView” veya Chrome’u güncelleyin, sonra uygulamayı yeniden açın.</string>
+</resources>

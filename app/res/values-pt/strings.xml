@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Diário da pressão arterial</string>
+    <string name="webview">Atualize o “Android System WebView” ou o Chrome na sua loja de aplicativos e abra o aplicativo novamente.</string>
+</resources>

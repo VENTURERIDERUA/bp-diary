@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dzienniczek ciśnienia</string>
+    <string name="webview">Zaktualizuj „Android System WebView” lub Chrome w sklepie z aplikacjami i otwórz aplikację ponownie.</string>
+</resources>

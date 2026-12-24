@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jurnal de tensiune</string>
+    <string name="webview">Actualizați „Android System WebView” sau Chrome din magazinul de aplicații, apoi redeschideți aplicația.</string>
+</resources>

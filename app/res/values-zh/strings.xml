@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">血压日记</string>
+    <string name="webview">请在应用商店更新“Android System WebView”或 Chrome，然后重新打开本应用。</string>
+</resources>
