@@ -2,7 +2,7 @@
 
 A free blood pressure diary for Android phones and tablets. No ads, no account, no internet access.
 
-**[Download the app (APK)](https://github.com/VENTURERIDERUA/bp-diary/raw/main/download/bp-diary.apk)** · [Українською](#українською)
+**[Download the app (APK)](https://github.com/VENTURERIDERUA/bp-diary/releases/latest/download/bp-diary.apk)** · [Українською](#українською)
 
 ![Tablet: entry and charts](docs/tablet.png)
 
@@ -57,7 +57,7 @@ Texts are in `app/assets/i18n`, one file per language. After changing them, run 
 
 Безкоштовний щоденник тиску для Android-телефонів і планшетів. Без реклами, реєстрації та доступу до інтернету.
 
-**[Завантажити застосунок (APK)](https://github.com/VENTURERIDERUA/bp-diary/raw/main/download/bp-diary.apk)**
+**[Завантажити застосунок (APK)](https://github.com/VENTURERIDERUA/bp-diary/releases/latest/download/bp-diary.apk)**
 
 - Тиск і пульс на великій клавіатурі, дата й час ставляться самі
 - Обставини (після пробудження, до ліків, після бігу) і власні примітки
