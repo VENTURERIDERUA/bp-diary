@@ -2,7 +2,7 @@
 
 A free blood pressure diary for Android phones and tablets. No ads, no account, no internet access.
 
-**[Download the app (APK)](https://github.com/VENTURERIDERUA/bp-diary/releases/latest/download/bp-diary.apk)** · [Українською](#українською)
+**[Download the app (APK)](https://github.com/VENTURERIDERUA/bp-diary/raw/main/download/bp-diary.apk)** · [Українською](#українською)
 
 ![Tablet: entry and charts](docs/tablet.png)
 
@@ -21,7 +21,7 @@ A free blood pressure diary for Android phones and tablets. No ads, no account, 
 
 1. Open the download link on your phone or tablet.
 2. Open the downloaded file. Android will ask you to allow installation from your browser; allow it.
-3. If Google Play Protect shows a warning, that is because the app is not from Google Play. You can compare the file with the SHA-256 sum on the [release page](https://github.com/VENTURERIDERUA/bp-diary/releases/latest).
+3. If Google Play Protect shows a warning, that is because the app is not from Google Play. You can compare the file with its [SHA-256 sum](download/bp-diary.apk.sha256).
 
 To update, install the new version over the old one. Do not uninstall the old one first, or your readings will be lost.
 
@@ -57,7 +57,7 @@ Texts are in `app/assets/i18n`, one file per language. After changing them, run 
 
 Безкоштовний щоденник тиску для Android-телефонів і планшетів. Без реклами, реєстрації та доступу до інтернету.
 
-**[Завантажити застосунок (APK)](https://github.com/VENTURERIDERUA/bp-diary/releases/latest/download/bp-diary.apk)**
+**[Завантажити застосунок (APK)](https://github.com/VENTURERIDERUA/bp-diary/raw/main/download/bp-diary.apk)**
 
 - Тиск і пульс на великій клавіатурі, дата й час ставляться самі
 - Обставини (після пробудження, до ліків, після бігу) і власні примітки
