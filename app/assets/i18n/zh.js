@@ -4,6 +4,7 @@ I18N.zh = {
   save: '保存', clear: '清空', next: '下一项', erase: '删除数字', cancel: '取消', del: '删除',
   journal: '日记', chart: '图表', report: '报告', settings: '设置',
   d7: '7 天', d30: '30 天', d90: '90 天', all: '全部', dates: '日期', from: '从', to: '到',
+  repPeriod: '报告期间', pickDates: '选择日期', calMonth: '整个月', calPrev: '上个月', calNext: '下个月', show: '显示',
   avg: '静息平均值', morning: '早晨', day: '下午', evening: '晚上', inGoal: '达标',
   excl: '未计入平均值（运动、咖啡或压力之后）：{n}', more: '显示更多',
   emptyT: '日记是空的', emptyX: '输入高压、低压和脉搏，可选择当时情况，然后点“保存”。日期和时间会自动添加。',

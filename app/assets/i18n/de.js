@@ -4,6 +4,7 @@ I18N.de = {
   save: 'Speichern', clear: 'Leeren', next: 'Weiter', erase: 'Ziffer löschen', cancel: 'Abbrechen', del: 'Löschen',
   journal: 'Tagebuch', chart: 'Diagramme', report: 'Bericht', settings: 'Einstellungen',
   d7: '7 Tage', d30: '30 Tage', d90: '90 Tage', all: 'Alle', dates: 'Zeitraum', from: 'Von', to: 'Bis',
+  repPeriod: 'Zeitraum des Berichts', pickDates: 'Zeitraum wählen', calMonth: 'Ganzer Monat', calPrev: 'Voriger Monat', calNext: 'Nächster Monat', show: 'Anzeigen',
   avg: 'Mittelwert in Ruhe', morning: 'Morgen', day: 'Nachmittag', evening: 'Abend', inGoal: 'Im Zielbereich',
   excl: 'Nicht im Mittelwert (nach Anstrengung, Kaffee oder Stress): {n}', more: 'Mehr anzeigen',
   emptyT: 'Das Tagebuch ist leer', emptyX: 'Geben Sie den systolischen und diastolischen Wert und den Puls ein, wählen Sie bei Bedarf die Umstände und tippen Sie auf „Speichern“. Datum und Uhrzeit werden automatisch ergänzt.',

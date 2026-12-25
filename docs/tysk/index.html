@@ -60,9 +60,8 @@
       <button role="tab" data-t="ai">Аналіз ШІ</button>
       <button role="tab" data-t="settings">Налаштування</button>
     </nav>
-    <div class="period" id="period">
-      <button data-p="7">7 днів</button><button data-p="30">30 днів</button><button data-p="90">90 днів</button><button data-p="all">Усе</button><button data-p="custom">Дати</button>
-      <span id="customDates" hidden><input type="date" id="from" aria-label="Від дати"> – <input type="date" id="to" aria-label="До дати"></span>
+    <div class="period" id="period"><b id="periodT" hidden>Період звіту</b>
+      <button data-p="7">7 днів</button><button data-p="30">30 днів</button><button data-p="90">90 днів</button><button data-p="all">Усе</button><button data-p="custom" class="pick"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg><span></span></button>
     </div>
     <div class="panel" id="panel">
       <div id="t-journal"></div>
@@ -172,9 +171,11 @@
 </div>
 <div class="toast" id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="menu"><h2></h2><p></p><button class="btn main" id="menuEdit">Змінити</button><button class="btn danger" id="menuDel">Видалити</button><button class="btn" id="menuClose">Закрити</button></dialog>
+<dialog id="cal"></dialog>
 <dialog id="dlg"><h2></h2><p></p><div class="actions"><button class="btn" value="no"></button><button class="btn main" value="yes"></button></div></dialog>
 <script src="native.js"></script>
 <script src="core.js"></script>
+<script src="calendar.js"></script>
 <script src="cloud.js"></script>
 <script src="app.js"></script>
 </body>

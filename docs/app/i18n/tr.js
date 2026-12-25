@@ -4,6 +4,7 @@ I18N.tr = {
   save: 'Kaydet', clear: 'Temizle', next: 'İleri', erase: 'Rakamı sil', cancel: 'Vazgeç', del: 'Sil',
   journal: 'Günlük', chart: 'Grafikler', report: 'Rapor', settings: 'Ayarlar',
   d7: '7 gün', d30: '30 gün', d90: '90 gün', all: 'Tümü', dates: 'Tarihler', from: 'Başlangıç', to: 'Bitiş',
+  repPeriod: 'Rapor dönemi', pickDates: 'Tarihleri seçin', calMonth: 'Tüm ay', calPrev: 'Önceki ay', calNext: 'Sonraki ay', show: 'Göster',
   avg: 'Dinlenme ortalaması', morning: 'Sabah', day: 'Öğleden sonra', evening: 'Akşam', inGoal: 'Hedefte',
   excl: 'Ortalamaya girmeyenler (efor, kahve veya stres sonrası): {n}', more: 'Daha fazla göster',
   emptyT: 'Günlük boş', emptyX: 'Büyük ve küçük tansiyonu ve nabzı girin, isterseniz durumu seçin ve “Kaydet”e dokunun. Tarih ve saat kendiliğinden eklenir.',

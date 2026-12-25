@@ -171,7 +171,7 @@
   };
   $('note').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
   addEventListener('keydown', (e) => {
-    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || $('dlg').open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || $('dlg').open || $('cal').open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^\d$/.test(e.key)) press(e.key);
     else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
     else if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') saveReading();
@@ -290,6 +290,7 @@
   $('t-chart').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) pick(e); });
 
   /* ---------- report ---------- */
+  const spanText = (X, a, b) => (X.date(a) === X.date(b) ? X.date(a) : `${X.date(a)} – ${X.date(b)}`);
   function drawReport(list) {
     const has = list.length > 0, S = data.settings, two = repLangs(), A = two[0], B = two[1], el = $('report');
     for (const id of ['pdfShare', 'print', 'csvSave', 'csvShare']) $(id).disabled = !has;
@@ -302,7 +303,7 @@
     const para = (f) => { const a = f(A), b = B && f(B); return `<p>${a}</p>${b && a !== b ? `<p class="l2" lang="${B.code}" dir="${B.dir}">${b}</p>` : ''}`; };
     const dot = (a) => a.filter(Boolean).join(' · ');
     const first = list[list.length - 1].t, lastT = list[0].t, t = target(), s = C.stats(list, data.tags, t), RP = points(list, 88);
-    const per = (X) => (X.date(first) === X.date(lastT) ? X.date(first) : `${X.date(first)} – ${X.date(lastT)}`), now = C.stamp(new Date());
+    const P = ui.period, per = (X) => (P.kind === 'custom' ? spanText(X, P.from, P.to) : spanText(X, first, lastT)), now = C.stamp(new Date());
     const W = C.body(data, first.slice(0, 10), ui.period.kind === 'custom' ? ui.period.to : '');
     const catCell = (r) => line((X) => X.T[C.classify(r.sys, r.dia)] + pulseText(r, X)), th = (a) => `<thead><tr>${a.map((f) => `<th>${f ? line(f) : ''}</th>`).join('')}</tr></thead>`;
     const avgRow = (f, a) => `<tr><td>${line(f)}</td><td>${a ? chip(a) : '–'}</td><td>${a ? pulseNum(a, true) : '–'}</td><td>${a ? catCell(a) : '–'}</td><td>${a ? a.n : 0}</td></tr>`;
@@ -324,7 +325,7 @@
   }
   $('rep1').onchange = (e) => { const S = data.settings; S.rep1 = e.target.value; if (S.rep2 === S.rep1) S.rep2 = ''; persist(); draw(); };
   $('rep2').onchange = (e) => { data.settings.rep2 = e.target.value; persist(); draw(); };
-  const base = (kind) => `${kind || 'blood-pressure'}_${C.stamp(new Date()).slice(0, 10)}`;
+  const base = (kind) => { const p = ui.period, d = C.stamp(new Date()).slice(0, 10); return `${kind || 'blood-pressure'}_${kind || p.kind !== 'custom' ? d : p.from === p.to ? p.from : `${p.from}_${p.to}`}`; };
   const csv = () => { const x = repLangs(); return C.toCSV(current(), x[0], x[1]); };
   $('print').onclick = () => N.print(base());
   /* The PDF library is large, so it is loaded only when needed. */
@@ -430,7 +431,9 @@
     for (const b of $('tabs').children) { const is = b.dataset.t === ui.tab; b.setAttribute('aria-selected', String(is)); $('t-' + b.dataset.t).hidden = !is; }
     $('period').hidden = ui.tab === 'settings';
     for (const b of $('period').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.p === ui.period.kind));
-    $('customDates').hidden = ui.period.kind !== 'custom';
+    const rep = ui.tab === 'report', P = ui.period;
+    $('periodT').hidden = !rep; $('period').querySelector('[data-p=all]').textContent = rep ? T.whole : T.all;
+    $('period').querySelector('.pick span').textContent = P.kind === 'custom' ? spanText(L, P.from, P.to) : rep ? T.pickDates : T.dates;
     ({ journal: drawJournal, chart: drawChart, report: drawReport, settings: drawSettings })[ui.tab](list);
   }
   function go(tab) {
@@ -439,12 +442,16 @@
     if (innerWidth < 960) $('tabs').parentNode.scrollIntoView();
   }
   on('tabs', (b) => go(b.dataset.t));
+  const pickDates = window.Calendar($('cal'));
   on('period', (b) => {
-    const p = ui.period;
-    if (b.dataset.p === 'custom' && !p.from) { const l = current(); p.to = C.stamp(new Date()).slice(0, 10); p.from = l.length ? l[l.length - 1].t.slice(0, 10) : p.to; $('from').value = p.from; $('to').value = p.to; }
-    p.kind = b.dataset.p; ui.shown = 60; draw();
+    const all = data.readings, now = C.stamp(new Date()).slice(0, 10), own = ui.period.kind === 'custom', set = (p) => { ui.period = p; ui.shown = 60; draw(); };
+    if (b.dataset.p !== 'custom') { set({ kind: b.dataset.p, from: '', to: '' }); return; }
+    pickDates({
+      lang: L.code, text: { title: ui.tab === 'report' ? T.repPeriod : T.pickDates, from: T.from, to: T.to, prev: T.calPrev, next: T.calNext, month: T.calMonth, ok: T.show, cancel: T.cancel },
+      date: L.date, count: (from, to) => L.pair(T.readings, C.inPeriod(all, { kind: 'custom', from, to }).length), days: new Set(all.map((r) => r.t.slice(0, 10))),
+      min: all.length ? all[all.length - 1].t.slice(0, 10) : now, last: all.length ? all[0].t.slice(0, 10) : now, today: now, from: own ? ui.period.from : '', to: own ? ui.period.to : '',
+    }).then((x) => { if (x) set({ kind: 'custom', from: x.from, to: x.to }); });
   });
-  for (const k of ['from', 'to']) $(k).onchange = (e) => { ui.period[k] = e.target.value; draw(); };
 
   /* Calls from Android */
   window.App = {
@@ -465,6 +472,7 @@
     /* true if Back was handled inside */
     back() {
       if ($('dlg').open) { $('dlg').close(); return true; }
+      if ($('cal').open) { $('cal').close(); return true; }
       if (ui.edit) { resetEntry(); draw(); return true; }
       if (ui.tab !== 'journal') { go('journal'); scrollTo(0, 0); return true; }
       return false;

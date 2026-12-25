@@ -4,6 +4,7 @@ I18N.fr = {
   save: 'Enregistrer', clear: 'Effacer', next: 'Suivant', erase: 'Effacer le chiffre', cancel: 'Annuler', del: 'Supprimer',
   journal: 'Carnet', chart: 'Graphiques', report: 'Rapport', settings: 'Réglages',
   d7: '7 jours', d30: '30 jours', d90: '90 jours', all: 'Tout', dates: 'Dates', from: 'Du', to: 'Au',
+  repPeriod: 'Période du rapport', pickDates: 'Choisir les dates', calMonth: 'Tout le mois', calPrev: 'Mois précédent', calNext: 'Mois suivant', show: 'Afficher',
   avg: 'Moyenne au repos', morning: 'Matin', day: 'Après-midi', evening: 'Soir', inGoal: 'Dans l’objectif',
   excl: 'Hors moyenne (après effort, café ou stress) : {n}', more: 'Afficher plus',
   emptyT: 'Le carnet est vide', emptyX: 'Saisissez la systolique, la diastolique et le pouls, choisissez au besoin une circonstance, puis touchez « Enregistrer ». La date et l’heure s’ajoutent automatiquement.',

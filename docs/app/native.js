@@ -35,7 +35,7 @@
     print: (name) => { const t = document.title; document.title = name; window.print(); setTimeout(() => { document.title = t; }, 1000); },
     isDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
     bars: (dark) => { document.querySelector('meta[name=theme-color]').content = dark ? '#12191d' : '#ffffff'; },
-    version: () => '0.9.1 (web)',
+    version: () => '0.9.2 (web)',
   };
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => window.App.themeChanged());

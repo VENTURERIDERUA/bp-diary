@@ -4,6 +4,7 @@ I18N.ro = {
   save: 'Salvează', clear: 'Golește', next: 'Înainte', erase: 'Șterge cifra', cancel: 'Renunță', del: 'Șterge',
   journal: 'Jurnal', chart: 'Grafice', report: 'Raport', settings: 'Setări',
   d7: '7 zile', d30: '30 de zile', d90: '90 de zile', all: 'Toate', dates: 'Date', from: 'De la', to: 'Până la',
+  repPeriod: 'Perioada raportului', pickDates: 'Alegeți datele', calMonth: 'Toată luna', calPrev: 'Luna anterioară', calNext: 'Luna următoare', show: 'Afișați',
   avg: 'Media în repaus', morning: 'Dimineața', day: 'După-amiaza', evening: 'Seara', inGoal: 'În limita țintei',
   excl: 'Neincluse în medie (după efort, cafea sau stres): {n}', more: 'Arată mai multe',
   emptyT: 'Jurnalul este gol', emptyX: 'Introduceți tensiunea sistolică, diastolică și pulsul, alegeți eventual împrejurarea și apăsați „Salvează”. Data și ora se adaugă automat.',

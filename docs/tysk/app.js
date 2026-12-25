@@ -210,7 +210,7 @@
   }
   $('note').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
   addEventListener('keydown', (e) => {
-    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || $('dlg').open || $('menu').open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || $('dlg').open || $('menu').open || $('cal').open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^\d$/.test(e.key)) press(e.key);
     else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
     else if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') saveReading();
@@ -374,7 +374,9 @@
   $('t-chart').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) pick(e); });
 
   /* ---------- звіт ---------- */
+  const spanText = (a, b) => (a === b ? C.dmy(a) : `${C.dmy(a)} – ${C.dmy(b)}`);
   function periodText(list) {
+    if (ui.period.kind === 'custom') return spanText(ui.period.from, ui.period.to);
     if (!list.length) return '';
     const a = C.dmy(list[list.length - 1].t), b = C.dmy(list[0].t);
     return a === b ? a : `${a} – ${b}`;
@@ -429,7 +431,7 @@
         `Categories follow the WHO/ISH classification: ${scale('en', 'rangeEn')}. “Low” (below 90 or below 60) is not part of it. Home measurements; to be interpreted by a doctor. Printed on ${today}.`)}</div>`;
   }
   $('repLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { data.settings.reportLang = b.dataset.v; persist(); draw(); } };
-  const base = () => (data.settings.reportLang === 'en' ? 'Blood_pressure_' : 'Тиск_') + C.stamp(new Date()).slice(0, 10);
+  const base = () => (data.settings.reportLang === 'en' ? 'Blood_pressure_' : 'Тиск_') + (ui.period.kind === 'custom' ? [...new Set([ui.period.from, ui.period.to])].join('_') : C.stamp(new Date()).slice(0, 10));
   const csv = () => C.toCSV(current(), data.tags, data.settings.reportLang);
   const fname = (ext) => `Тиск_${C.stamp(new Date()).slice(0, 10)}.${ext}`;
   $('print').onclick = () => N.print(base());
@@ -670,20 +672,29 @@
     for (const b of $('tabs').children) { const on = b.dataset.t === ui.tab; b.setAttribute('aria-selected', String(on)); $('t-' + b.dataset.t).hidden = !on; }
     $('period').hidden = ui.tab === 'settings';
     for (const b of $('period').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.p === ui.period.kind));
-    $('customDates').hidden = ui.period.kind !== 'custom';
+    const rep = ui.tab === 'report', P = ui.period;
+    $('periodT').hidden = !rep; $('period').querySelector('[data-p=all]').textContent = rep ? 'Увесь період' : 'Усе';
+    $('period').querySelector('.pick span').textContent = P.kind === 'custom' ? spanText(P.from, P.to) : rep ? 'Вибрати дати' : 'Дати';
     ({ journal: drawJournal, chart: drawChart, report: drawReport, ai: drawAi, settings: drawSettings })[ui.tab](list);
   }
   /* На вузькому екрані гортається вся сторінка, на широкому лише панель. */
   function go(tab) { ui.tab = tab; draw(); $('panel').scrollTop = 0; const top = document.querySelector('.view').offsetTop; if (scrollY > top) scrollTo(0, top); }
   $('tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.t); };
-  $('period').onclick = (e) => {
+  const pickDates = window.Calendar($('cal'));
+  $('period').onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    const p = ui.period;
-    if (b.dataset.p === 'custom' && !p.from) { const l = current(); p.to = C.stamp(new Date()).slice(0, 10); p.from = l.length ? l[l.length - 1].t.slice(0, 10) : p.to; $('from').value = p.from; $('to').value = p.to; }
-    p.kind = b.dataset.p; ui.shown = 60; draw();
+    const all = data.readings, now = C.stamp(new Date()).slice(0, 10);
+    if (b.dataset.p === 'custom') {
+      const own = ui.period.kind === 'custom', x = await pickDates({
+        lang: 'uk', text: { title: ui.tab === 'report' ? 'Період звіту' : 'Вибрати дати', from: 'Від', to: 'До', prev: 'Попередній місяць', next: 'Наступний місяць', month: 'Увесь місяць', ok: 'Показати', cancel: 'Скасувати' },
+        date: C.dmy, count: (from, to) => nReadings(C.inPeriod(all, { kind: 'custom', from, to }).length), days: new Set(all.map((r) => r.t.slice(0, 10))),
+        min: all.length ? all[all.length - 1].t.slice(0, 10) : now, last: all.length ? all[0].t.slice(0, 10) : now, today: now, from: own ? ui.period.from : '', to: own ? ui.period.to : '',
+      });
+      if (!x) return;
+      ui.period = { kind: 'custom', ...x };
+    } else ui.period = { kind: b.dataset.p, from: '', to: '' };
+    ui.shown = 60; draw();
   };
-  $('from').onchange = (e) => { ui.period.from = e.target.value; draw(); };
-  $('to').onchange = (e) => { ui.period.to = e.target.value; draw(); };
 
   /* Виклики з Android */
   window.App = {
@@ -707,6 +718,7 @@
     /* true, якщо «Назад» оброблено всередині */
     back() {
       if ($('dlg').open) { $('dlg').close(); return true; }
+      if ($('cal').open) { $('cal').close(); return true; }
       if ($('menu').open) { $('menu').close(); return true; }
       if (ui.edit) { resetEntry(); draw(); return true; }
       if (ui.tab !== 'journal') { go('journal'); return true; }

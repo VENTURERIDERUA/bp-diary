@@ -14,7 +14,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
   });
   await new Promise((ok) => srv.listen(0, ok));
   const origin = `http://localhost:${srv.address().port}`, url = origin + '/bp-diary/app/';
-  for (const f of ['app.js', 'core.js', 'check.js', 'pdf.js', 'style.css']) assert.equal(fs.readFileSync(path.join(root, 'app', f), 'utf8'), fs.readFileSync(path.join(__dirname, '../app/assets', f), 'utf8'), `${f} is current, otherwise run ./web.sh`);
+  for (const f of ['app.js', 'calendar.js', 'core.js', 'check.js', 'pdf.js', 'style.css']) assert.equal(fs.readFileSync(path.join(root, 'app', f), 'utf8'), fs.readFileSync(path.join(__dirname, '../app/assets', f), 'utf8'), `${f} is current, otherwise run ./web.sh`);
   assert.equal(fs.readFileSync(path.join(root, 'app/strings.js'), 'utf8'), fs.readFileSync(path.join(__dirname, '../web/strings.js'), 'utf8'));
   const b = await chromium.launch(), errors = [], problems = [], keep = Object.keys(I18N.en).sort().join();
   const open = async (device, locale, alone, extra) => {
@@ -55,6 +55,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
       const s = await p.locator('#save').boundingBox(), vh = devices[dev].viewport.height; if (s.y < 0 || s.y + s.height > vh) problems.push(`${l}/${dev}: Save ends at ${Math.round(s.y + s.height)} of ${vh}`);
       if (dev === 'iPhone 14') await shot(p, 'entry-' + l); await p.click('#save');
       for (const t of ['journal', 'chart', 'report', 'settings']) { await p.click(`#tabs [data-t=${t}]`); const w = await wide(p); if (w > 0) problems.push(`${l}/${dev}/${t}: ${w}px too wide`); if (t === 'settings') for (const k of ['privacy', 'backupHint']) assert.ok((await p.textContent('#panel')).includes(I18N[l][k]), `${l}.${k}`); }
+      await p.click('#tabs [data-t=report]'); await p.click('[data-p=custom]'); await p.click('#calMonth'); { const r = await p.locator('#cal').boundingBox(), v = devices[dev].viewport; if (r.x < 0 || r.y < 0 || r.x + r.width > v.width || r.y + r.height > v.height) problems.push(`${l}/${dev}: calendar`); } await p.click('#cal [value=yes]'); if (await p.locator('#report table').count() !== 2) problems.push(`${l}/${dev}: report for the month`);
       await p.context().close();
     }
   }

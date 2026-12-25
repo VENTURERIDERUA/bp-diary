@@ -4,6 +4,7 @@ I18N.es = {
   save: 'Guardar', clear: 'Borrar', next: 'Siguiente', erase: 'Borrar cifra', cancel: 'Cancelar', del: 'Eliminar',
   journal: 'Diario', chart: 'Gráficos', report: 'Informe', settings: 'Ajustes',
   d7: '7 días', d30: '30 días', d90: '90 días', all: 'Todo', dates: 'Fechas', from: 'Desde', to: 'Hasta',
+  repPeriod: 'Período del informe', pickDates: 'Elegir fechas', calMonth: 'Todo el mes', calPrev: 'Mes anterior', calNext: 'Mes siguiente', show: 'Mostrar',
   avg: 'Media en reposo', morning: 'Mañana', day: 'Tarde', evening: 'Noche', inGoal: 'Dentro del objetivo',
   excl: 'Fuera de la media (tras esfuerzo, café o estrés): {n}', more: 'Mostrar más',
   emptyT: 'El diario está vacío', emptyX: 'Introduzca la sistólica, la diastólica y el pulso, elija la circunstancia si lo desea y toque «Guardar». La fecha y la hora se añaden solas.',

@@ -47,9 +47,8 @@
     <nav class="tabs" id="tabs" role="tablist">
       <button role="tab" data-t="journal" data-i="journal"></button><button role="tab" data-t="chart" data-i="chart"></button><button role="tab" data-t="report" data-i="report"></button><button role="tab" data-t="settings" data-i="settings"></button>
     </nav>
-    <div class="period" id="period">
-      <button data-p="7" data-i="d7"></button><button data-p="30" data-i="d30"></button><button data-p="90" data-i="d90"></button><button data-p="all" data-i="all"></button><button data-p="custom" data-i="dates"></button>
-      <span id="customDates" hidden><input type="date" id="from" data-ia="from"> – <input type="date" id="to" data-ia="to"></span>
+    <div class="period" id="period"><b id="periodT" data-i="repPeriod" hidden></b>
+      <button data-p="7" data-i="d7"></button><button data-p="30" data-i="d30"></button><button data-p="90" data-i="d90"></button><button data-p="all"></button><button data-p="custom" class="pick"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg><span></span></button>
     </div>
     <div class="panel" id="panel">
       <div id="t-journal"></div>
@@ -118,6 +117,7 @@
   </section>
 </div>
 <div class="toast" id="toast" role="status" hidden><span></span><button></button></div>
+<dialog id="cal"></dialog>
 <dialog id="dlg"><h2></h2><p></p><div class="actions"><button class="btn" value="no"></button><button class="btn main" value="yes"></button></div></dialog>
 <script src="i18n/index.js"></script>
 <script src="i18n/en.js"></script>
@@ -140,6 +140,7 @@
 <script src="strings.js"></script>
 <script src="native.js"></script>
 <script src="core.js"></script>
+<script src="calendar.js"></script>
 <script src="app.js"></script>
 <script src="check.js"></script>
 </body>

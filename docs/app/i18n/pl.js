@@ -4,6 +4,7 @@ I18N.pl = {
   save: 'Zapisz', clear: 'Wyczyść', next: 'Dalej', erase: 'Usuń cyfrę', cancel: 'Anuluj', del: 'Usuń',
   journal: 'Dziennik', chart: 'Wykresy', report: 'Raport', settings: 'Ustawienia',
   d7: '7 dni', d30: '30 dni', d90: '90 dni', all: 'Wszystko', dates: 'Daty', from: 'Od', to: 'Do',
+  repPeriod: 'Okres raportu', pickDates: 'Wybierz daty', calMonth: 'Cały miesiąc', calPrev: 'Poprzedni miesiąc', calNext: 'Następny miesiąc', show: 'Pokaż',
   avg: 'Średnia w spoczynku', morning: 'Rano', day: 'Po południu', evening: 'Wieczorem', inGoal: 'W granicach celu',
   excl: 'Poza średnią (po wysiłku, kawie lub stresie): {n}', more: 'Pokaż więcej',
   emptyT: 'Dziennik jest pusty', emptyX: 'Wpisz ciśnienie skurczowe, rozkurczowe i tętno, w razie potrzeby wybierz okoliczności i dotknij „Zapisz”. Data i godzina dodadzą się same.',

@@ -4,6 +4,7 @@ I18N.pt = {
   save: 'Salvar', clear: 'Limpar', next: 'Avançar', erase: 'Apagar dígito', cancel: 'Cancelar', del: 'Excluir',
   journal: 'Diário', chart: 'Gráficos', report: 'Relatório', settings: 'Configurações',
   d7: '7 dias', d30: '30 dias', d90: '90 dias', all: 'Tudo', dates: 'Datas', from: 'De', to: 'Até',
+  repPeriod: 'Período do relatório', pickDates: 'Escolher datas', calMonth: 'Mês inteiro', calPrev: 'Mês anterior', calNext: 'Próximo mês', show: 'Mostrar',
   avg: 'Média em repouso', morning: 'Manhã', day: 'Tarde', evening: 'Noite', inGoal: 'Dentro da meta',
   excl: 'Fora da média (após esforço, café ou estresse): {n}', more: 'Mostrar mais',
   emptyT: 'O diário está vazio', emptyX: 'Digite a sistólica, a diastólica e o pulso, escolha a circunstância se quiser e toque em “Salvar”. A data e a hora são adicionadas automaticamente.',

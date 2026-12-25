@@ -4,6 +4,7 @@ I18N.it = {
   save: 'Salva', clear: 'Cancella', next: 'Avanti', erase: 'Cancella cifra', cancel: 'Annulla', del: 'Elimina',
   journal: 'Diario', chart: 'Grafici', report: 'Rapporto', settings: 'Impostazioni',
   d7: '7 giorni', d30: '30 giorni', d90: '90 giorni', all: 'Tutto', dates: 'Date', from: 'Dal', to: 'Al',
+  repPeriod: 'Periodo del rapporto', pickDates: 'Scelga le date', calMonth: 'Tutto il mese', calPrev: 'Mese precedente', calNext: 'Mese successivo', show: 'Mostra',
   avg: 'Media a riposo', morning: 'Mattina', day: 'Pomeriggio', evening: 'Sera', inGoal: 'Entro l’obiettivo',
   excl: 'Escluse dalla media (dopo sforzo, caffè o stress): {n}', more: 'Mostra altro',
   emptyT: 'Il diario è vuoto', emptyX: 'Inserisca sistolica, diastolica e polso, scelga se vuole la circostanza e tocchi «Salva». Data e ora si aggiungono da sole.',

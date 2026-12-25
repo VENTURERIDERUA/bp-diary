@@ -4,6 +4,7 @@ I18N.en = {
   save: 'Save', clear: 'Clear', next: 'Next', erase: 'Delete digit', cancel: 'Cancel', del: 'Delete',
   journal: 'Diary', chart: 'Charts', report: 'Report', settings: 'Settings',
   d7: '7 days', d30: '30 days', d90: '90 days', all: 'All', dates: 'Dates', from: 'From', to: 'To',
+  repPeriod: 'Report period', pickDates: 'Choose dates', calMonth: 'Whole month', calPrev: 'Previous month', calNext: 'Next month', show: 'Show',
   avg: 'Average at rest', morning: 'Morning', day: 'Afternoon', evening: 'Evening', inGoal: 'Within goal',
   excl: 'Not in the average (after exertion, coffee or stress): {n}', more: 'Show more',
   emptyT: 'The diary is empty', emptyX: 'Enter systolic, diastolic and pulse, choose the circumstances if you like, then tap Save. Date and time are added automatically.',

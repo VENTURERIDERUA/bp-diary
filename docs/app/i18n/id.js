@@ -4,6 +4,7 @@ I18N.id = {
   save: 'Simpan', clear: 'Kosongkan', next: 'Lanjut', erase: 'Hapus angka', cancel: 'Batal', del: 'Hapus',
   journal: 'Harian', chart: 'Grafik', report: 'Laporan', settings: 'Pengaturan',
   d7: '7 hari', d30: '30 hari', d90: '90 hari', all: 'Semua', dates: 'Tanggal', from: 'Dari', to: 'Sampai',
+  repPeriod: 'Periode laporan', pickDates: 'Pilih tanggal', calMonth: 'Sebulan penuh', calPrev: 'Bulan sebelumnya', calNext: 'Bulan berikutnya', show: 'Tampilkan',
   avg: 'Rata-rata saat istirahat', morning: 'Pagi', day: 'Siang', evening: 'Malam', inGoal: 'Sesuai target',
   excl: 'Tidak masuk rata-rata (setelah aktivitas berat, kopi, atau stres): {n}', more: 'Tampilkan lagi',
   emptyT: 'Buku harian kosong', emptyX: 'Masukkan sistolik, diastolik, dan nadi, pilih keadaan bila perlu, lalu ketuk “Simpan”. Tanggal dan waktu ditambahkan otomatis.',

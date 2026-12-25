@@ -13,7 +13,8 @@ A free blood pressure diary for Android and iPhone. No ads, no account. Your rea
 - Colours follow the WHO/ISH categories; readings after exertion do not distort the average
 - Marks a resting pulse outside 50–100 (you can change the limits) and suggests measuring again if it is very fast or very slow
 - Height, weight and body mass index
-- A report in one or two languages, for example yours and your doctor's: share it as PDF, print it, or export CSV
+- A report for 7, 30 or 90 days, the whole period, or dates picked in a calendar
+- The report comes in one or two languages, for example yours and your doctor's: share it as PDF, print it, or export CSV
 - Backup copy to a file; light and dark theme
 
 **Languages:** English, Español, Français, Deutsch, Italiano, Português, Polski, Română, Українська, Русский, Türkçe, العربية, हिन्दी, Bahasa Indonesia, 中文, 日本語, 한국어. The app takes the language of the device; you can change it in Settings. The translations were made with AI and have not been checked by native speakers. If you see a mistake, please [open an issue](https://github.com/VENTURERIDERUA/bp-diary/issues).
@@ -83,7 +84,7 @@ Texts are in `app/assets/i18n`, one file per language. After changing them, run 
 - Кольори за категоріями ВООЗ/МТГ; виміри після навантаження не псують середнє
 - Виділяє пульс у спокої поза межами 50–100 (межі можна змінити) і радить переміряти, якщо він дуже швидкий або повільний
 - Зріст, вага та індекс маси тіла
-- Звіт однією або двома мовами: PDF у месенджер чи пошту, друк, CSV
+- Звіт за 7, 30, 90 днів, увесь період або дати з календаря, однією або двома мовами: PDF у месенджер чи пошту, друк, CSV
 - Резервна копія у файл, світлий і темний вигляд, 17 мов
 
 **Як установити на Android.** Відкрийте посилання на телефоні чи планшеті, потім відкрийте завантажений файл і дозвольте встановлення з браузера. Попередження Play Protect з'являється тому, що застосунок не з Google Play. Нову версію ставте поверх старої: якщо стару видалити, виміри зникнуть.

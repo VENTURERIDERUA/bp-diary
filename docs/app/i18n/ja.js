@@ -4,6 +4,7 @@ I18N.ja = {
   save: '保存', clear: 'クリア', next: '次へ', erase: '数字を消す', cancel: 'キャンセル', del: '削除',
   journal: '日記', chart: 'グラフ', report: 'レポート', settings: '設定',
   d7: '7日', d30: '30日', d90: '90日', all: 'すべて', dates: '日付', from: '開始', to: '終了',
+  repPeriod: 'レポートの期間', pickDates: '日付を選択', calMonth: '月全体', calPrev: '前の月', calNext: '次の月', show: '表示',
   avg: '安静時の平均', morning: '朝', day: '午後', evening: '夜', inGoal: '目標内',
   excl: '平均に含まない測定（運動、コーヒー、ストレスの後）：{n}', more: 'さらに表示',
   emptyT: '日記は空です', emptyX: '最高血圧、最低血圧、脈拍を入力し、必要なら状況を選んで「保存」を押してください。日付と時刻は自動で入ります。',

@@ -78,6 +78,11 @@ function sample(days, set) {
     await tab(p, 'chart'); const bx = await p.locator('#t-chart svg').first().boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + 100); assert.match(await p.textContent('#pick'), /\d+\/\d+/);
     await tab(p, 'report'); await p.click('#csvSave'); const f = await last(p, 'saveFile'); assert.equal(f[2], 'blood-pressure_2026-12-24.csv'); assert.equal(f[4].trim().split('\r\n').length, D.readings.length + 1);
     await p.click('#csvShare'); assert.equal((await last(p, 'shareFile'))[4], 'Send CSV'); await p.click('#print'); assert.ok(await last(p, 'print'));
+    assert.equal(await p.textContent('#periodT'), 'Report period'); assert.equal(await p.textContent('[data-p=all]'), 'Whole period'); await p.click('[data-p=custom]'); assert.equal(await p.isDisabled('#cal [value=yes]'), true); assert.equal(await p.isDisabled('#cal [data-d="2026-12-25"]'), true);
+    await p.click('#cal [data-d="2026-12-15"]'); await p.click('#cal [data-d="2026-12-05"]'); await shot(p, 'calendar'); await p.click('#cal [value=yes]'); const inR = (await db(p)).readings.filter((r) => r.t >= '2026-12-05' && r.t < '2026-12-16').length;
+    assert.match(await p.textContent('#report'), /Period: 5 Dec 2026 – 15 Dec 2026/); assert.equal(await p.locator('#report table').nth(1).locator('tbody tr').count(), inR); await p.click('#csvSave'); assert.equal((await last(p, 'saveFile'))[2], 'blood-pressure_2026-12-05_2026-12-15.csv');
+    await p.click('[data-p=custom]'); await p.click('#cal [data-d="2026-12-10"]'); await p.click('#cal [value=no]'); assert.match(await p.textContent('#report'), /5 Dec 2026 – 15 Dec/); await p.click('[data-p=custom]'); assert.equal(await p.evaluate(() => App.back()), true); assert.equal(await p.isVisible('#cal'), false);
+    await p.click('[data-p=custom]'); await p.click('#calMonth'); await p.click('#cal [value=yes]'); assert.match(await p.textContent('#report'), /1 Dec 2026 – 24 Dec 2026/); await p.click('[data-p=all]'); assert.equal(await p.locator('#report table').nth(1).locator('tbody tr').count(), (await db(p)).readings.length); await p.click('[data-p="30"]');
     await p.selectOption('#rep1', 'ro'); await p.selectOption('#rep2', 'en'); const txt = await p.textContent('#report'); assert.match(txt, /Jurnal de tensiune/); assert.match(txt, /Blood pressure diary/); assert.match(txt, /Imediat după trezire/); assert.deepEqual([(await db(p)).settings.rep1, (await db(p)).settings.rep2], ['ro', 'en']);
     await tab(p, 'settings'); await p.selectOption('#s-lang', 'de'); assert.equal(await p.textContent('#save'), 'Speichern'); assert.equal((await db(p)).settings.lang, 'de');
     await p.fill('#tagNew', '#Sauna'); await p.click('#tagForm button'); assert.ok(await p.isVisible('#chips [data-n="Sauna"]')); await p.fill('#tagNew', 'sauna'); await p.click('#tagForm button'); assert.match(await p.textContent('#toast'), /gibt es schon/);
@@ -113,6 +118,9 @@ function sample(days, set) {
         if (bad.length) problems.push(`${l}/${n}/${t}: ${bad.slice(0, 3).join('; ')}`);
         if ((n === 'phone' || n === 'tablet') && (t === 'report' || t === 'settings' || t === 'chart') && ['ar', 'de', 'ja', 'hi'].includes(l)) await shot(p, `${n}-${l}-${t}`);
       }
+      await tab(p, 'report'); await p.click('[data-p=custom]'); await p.click('#calMonth');
+      { const c = await p.evaluate(() => { const d = document.getElementById('cal'), r = d.getBoundingClientRect(), res = []; if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) res.push('outside the screen'); if (d.scrollWidth > d.clientWidth) res.push('too wide'); for (const e of d.querySelectorAll('button,.calft b')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') res.push('cut: ' + e.textContent); return res; }); if (c.length) problems.push(`${l}/${n}/calendar: ${c.join('; ')}`); }
+      if (n === 'phone' || (n === 'tiny' && l === 'de')) await shot(p, `${n}-${l}-calendar`); await p.click('#cal [value=yes]'); if (n === 'phone') await shot(p, `${n}-${l}-range`);
       if (n === 'tablet') { await tab(p, 'report'); const x = await pdf(p); if (out) fs.writeFileSync(path.join(out, `report-${l}.pdf`), x); }
       await p.context().close();
     }

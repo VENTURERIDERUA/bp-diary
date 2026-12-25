@@ -4,6 +4,7 @@ I18N.ko = {
   save: '저장', clear: '지우기', next: '다음', erase: '숫자 삭제', cancel: '취소', del: '삭제',
   journal: '일기', chart: '그래프', report: '보고서', settings: '설정',
   d7: '7일', d30: '30일', d90: '90일', all: '전체', dates: '날짜', from: '시작', to: '끝',
+  repPeriod: '보고서 기간', pickDates: '날짜 선택', calMonth: '한 달 전체', calPrev: '이전 달', calNext: '다음 달', show: '표시',
   avg: '안정 시 평균', morning: '아침', day: '오후', evening: '저녁', inGoal: '목표 범위',
   excl: '평균에서 제외(운동, 커피, 스트레스 후): {n}', more: '더 보기',
   emptyT: '일기가 비어 있습니다', emptyX: '수축기, 이완기 혈압과 맥박을 입력하고 필요하면 상황을 고른 뒤 ‘저장’을 누르세요. 날짜와 시간은 자동으로 들어갑니다.',
