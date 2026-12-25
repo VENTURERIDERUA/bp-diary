@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <title>Тиск</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="web.css">
@@ -143,12 +143,18 @@
         <label class="field">Модель<input id="s-model" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <p class="hint">Ключ створюють у Claude Console (platform.claude.com). Він оплачується окремо від підписки Claude і зберігається <span id="keyWhere">на пристрої зашифрованим</span>.</p>
 
-        <h2>Об’єднання через OneDrive</h2>
+        <h2>Об’єднання пристроїв</h2>
         <p id="cloudText" role="status"></p>
         <p class="hint" id="cloudWho"></p>
+        <form id="cloudIn">
+          <div class="actions"><button type="button" class="btn" id="cloudRepo">1. Створити сховище</button><button type="button" class="btn" id="cloudToken">2. Створити ключ</button></div>
+          <p class="hint">Сховище має бути закритим (Private). У ключі виберіть Only select repositories, потім tysk-data, і дозвіл Contents: Read and write.</p>
+          <label class="field">3. Вставте ключ<input id="cloudKey" type="password" maxlength="300" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <button class="btn main">Підключити</button>
+        </form>
         <form id="cloudForm" hidden><div class="two"><label class="field">Пароль<input id="cloudPass" type="password" maxlength="100" autocomplete="off"></label><label class="field" id="cloudAgain">Ще раз<input id="cloudPass2" type="password" maxlength="100" autocomplete="off"></label></div><button class="btn main">Увімкнути об’єднання</button></form>
-        <div class="actions"><button class="btn main" id="cloudIn">Увійти в OneDrive</button><button class="btn main" id="cloudNow">Об’єднати зараз</button><button class="btn" id="cloudOff">Вимкнути</button></div>
-        <p class="hint">Файл лежить у теці «blood pressure app» і зашифрований вашим паролем. Зміни й видалення з’являються на другому пристрої, коли його відкрити з інтернетом.</p>
+        <div class="actions"><button class="btn main" id="cloudNow">Об’єднати зараз</button><button class="btn" id="cloudOff">Вимкнути</button></div>
+        <p class="hint">Журнал на GitHub зашифрований вашим паролем. Зміни й видалення з’являються на другому пристрої, коли його відкрити з інтернетом.</p>
 
         <h2>Резервна копія</h2>
         <p id="backupState"></p>

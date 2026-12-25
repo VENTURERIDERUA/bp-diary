@@ -70,12 +70,7 @@
       fetch(url, { method, headers: JSON.parse(headers), body: body || undefined, signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
         .then(async (r) => [r.status, await r.text()]).catch(() => [0, '']).then(([s, b]) => { clearTimeout(t); window.App.http(id, s, b); });
     },
-    openUrl: (url) => { if (url.startsWith('https://login.microsoftonline.com/')) location.assign(url); },
-    redirectUri: () => location.origin + location.pathname.replace(/index\.html$/, ''),
-    redirected() {
-      if (!/[#&]state=/.test(location.hash)) return '';
-      const url = location.href; history.replaceState(null, '', location.pathname); return url;
-    },
+    openUrl: (url) => { if (url.startsWith('https://github.com/')) window.open(url, '_blank', 'noopener'); },
   };
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => window.App.themeChanged());

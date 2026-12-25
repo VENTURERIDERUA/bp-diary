@@ -9,7 +9,7 @@
   const N = window.Native || {
     load: () => localStorage.getItem('tysk') || '', save: (s) => { localStorage.setItem('tysk', s); return true; },
     saveFile() {}, shareFile() {}, sharePdf() {}, shareText() {}, openFile() {}, print: () => window.print(), copy() {},
-    setKey: () => false, hasKey: () => false, ask() {}, stopAsk() {}, secret: () => '', setSecret() {}, http(id) { setTimeout(() => window.App.http(id, 0, '')); }, openUrl() {}, redirected: () => '', redirectUri: () => '', isDark: () => matchMedia('(prefers-color-scheme: dark)').matches, bars() {}, version: () => 'перегляд',
+    setKey: () => false, hasKey: () => false, ask() {}, stopAsk() {}, secret: () => '', setSecret() {}, http(id) { setTimeout(() => window.App.http(id, 0, '')); }, openUrl() {}, isDark: () => matchMedia('(prefers-color-scheme: dark)').matches, bars() {}, version: () => 'перегляд',
   };
 
   let data, loadFailed = false;
@@ -237,7 +237,7 @@
     let h = '';
     const need = data.readings.length >= 20 && (!data.lastBackup || C.parse(data.lastBackup) < Date.now() - 30 * 864e5);
     const cl = cloud.state();
-    if (cl.need) h += '<div class="banner"><p>Щоб об’єднати виміри, увійдіть в OneDrive ще раз.</p><button class="btn main" data-a="login">Увійти</button></div>';
+    if (cl.need) h += '<div class="banner"><p>Ключ GitHub більше не діє, тому виміри не об’єднуються.</p><button class="btn main" data-a="login">Оновити ключ</button></div>';
     else if (cl.error && cl.key) h += `<div class="banner"><p>${esc(cl.error)}</p><button class="btn" data-a="sync">Спробувати</button></div>`;
     if (need && !cl.last) h += '<div class="banner"><p>Журнал є лише на цьому пристрої. Збережіть резервну копію.</p><button class="btn main" data-a="backup">Зберегти копію</button></div>';
     if (!list.length) { el.innerHTML = h + noneHere() + bodyLine(); return; }
@@ -294,7 +294,7 @@
     else if (b.dataset.a === 'more') { ui.shown += 60; draw(); }
     else if (b.dataset.a === 'backup') backup();
     else if (b.dataset.a === 'body') go('settings');
-    else if (b.dataset.a === 'login') cloud.signIn();
+    else if (b.dataset.a === 'login') { go('settings'); $('cloudText').scrollIntoView({ block: 'center' }); }
     else if (b.dataset.a === 'sync') cloud.sync();
   };
 
@@ -590,14 +590,13 @@
     data.readings = []; data.ai = null; persist(); resetEntry(); draw(); toast('Усі виміри видалено');
   };
 
-  /* ---------- об'єднання через OneDrive ---------- */
-  const idle = () => !ui.edit && !ui.first && !ui.f.sys && !ui.f.dia && !ui.f.pulse && !ui.asking && !$('note').value && !$('dlg').open && !$('menu').open && !/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  /* ---------- об'єднання через GitHub ---------- */
   const cloud = window.Cloud(N, C, {
-    data: () => data, idle,
+    data: () => data,
     merged(m) {
       snap = C.snapshot(data);
       let ok = false; try { ok = N.save(JSON.stringify(data)); } catch (e) { ok = false; }
-      if (!ok) { ask('Не вдалося зберегти', 'Виміри з OneDrive не записалися на пристрій. Перевірте вільне місце.', 'Зрозуміло'); return false; }
+      if (!ok) { ask('Не вдалося зберегти', 'Виміри з іншого пристрою не записалися на пристрій. Перевірте вільне місце.', 'Зрозуміло'); return false; }
       if (ui.edit && !data.readings.some((r) => r.id === ui.edit)) resetEntry();
       drawChips(); draw();
       if (m.readings) toast(`З іншого пристрою: ${plural(m.readings, 'зміна', 'зміни', 'змін')}`);
@@ -608,25 +607,34 @@
   function drawCloud() {
     const s = cloud.state(), last = s.last ? C.stamp(new Date(s.last)) : '';
     if (N.keyWhere) $('keyWhere').textContent = N.keyWhere;
-    $('cloudText').textContent = !s.ready ? 'Об’єднання ще не налаштовано в цій версії.'
-      : !s.can ? 'Цей пристрій не вміє шифрувати файл. Оновіть Android System WebView або браузер.'
+    $('cloudText').textContent = !s.can ? 'Цей пристрій не вміє шифрувати файл. Оновіть Android System WebView або iOS.'
+      : s.need ? 'Ключ GitHub більше не діє. Створіть новий і вставте його тут. Виміри тим часом зберігаються на пристрої.'
       : s.error ? s.error
-      : !s.on ? 'Виміри з планшета й iPhone зійдуться в один журнал. Увійдіть на обох пристроях в один обліковий запис Microsoft.'
-      : s.need ? 'OneDrive просить увійти ще раз. Виміри тим часом зберігаються тут.'
-      : s.busy ? (s.key ? 'Об’єдную…' : 'Перевіряю OneDrive…')
-      : !s.key ? (s.exists ? 'Введіть пароль, який ви задали на іншому пристрої.' : 'Придумайте пароль. Ним буде зашифровано файл в OneDrive, і його треба буде ввести на другому пристрої. Відновити пароль неможливо, тому запишіть його.')
+      : !s.on ? 'Виміри з планшета й iPhone зійдуться в один журнал. Сховище створюють один раз, а ключ потрібен на кожному пристрої.'
+      : s.busy ? (s.key ? 'Об’єдную…' : 'Перевіряю сховище…')
+      : !s.key ? (s.exists ? 'Введіть пароль, який ви задали на іншому пристрої.' : 'Придумайте пароль. Ним буде зашифровано журнал на GitHub, і його треба буде ввести на другому пристрої. Відновити пароль неможливо, тому запишіть його.')
       : `Об’єднано: ${C.dmy(last)}, ${last.slice(11)}.`;
     $('cloudWho').textContent = s.on && s.who ? s.who : '';
-    $('cloudIn').hidden = !s.ready || !s.can || (s.on && !s.need);
+    $('cloudIn').hidden = !s.can || (s.on && !s.need); $('cloudRepo').hidden = s.need;
     $('cloudForm').hidden = !s.on || s.need || s.key || s.exists === null;
     $('cloudAgain').hidden = !!s.exists;
     $('cloudNow').hidden = !s.on || s.need || !(s.key || s.error); $('cloudNow').disabled = s.busy;
     $('cloudOff').hidden = !s.on; $('cloudOff').textContent = s.key ? 'Вимкнути' : 'Вийти';
   }
-  $('cloudIn').onclick = () => cloud.signIn();
+  $('cloudRepo').onclick = () => N.openUrl('https://github.com/new?name=tysk-data&visibility=private');
+  $('cloudToken').onclick = () => N.openUrl('https://github.com/settings/personal-access-tokens/new?name=tysk&expires_in=366&contents=write');
+  $('cloudIn').onsubmit = async (e) => {
+    e.preventDefault();
+    const a = $('cloudKey'), b = $('cloudIn').querySelector('.main');
+    if (!a.value.trim()) { toast('Вставте ключ'); return; }
+    b.disabled = true; a.blur(); toast('Перевіряю ключ…');
+    const err = await cloud.connect(a.value);
+    b.disabled = false; if (err) ask('Не вдалося підключити', err, 'Зрозуміло'); else { a.value = ''; toast('Сховище підключено'); }
+    drawCloud();
+  };
   $('cloudNow').onclick = () => cloud.sync();
   $('cloudOff').onclick = async () => {
-    if (await ask('Вимкнути об’єднання?', 'Виміри залишаться тут і в OneDrive. Нові більше не потраплятимуть на інший пристрій.', 'Вимкнути', 'Залишити')) cloud.signOut();
+    if (await ask('Вимкнути об’єднання?', 'Виміри залишаться тут і на GitHub. Нові більше не потраплятимуть на інший пристрій.', 'Вимкнути', 'Залишити')) cloud.signOut();
   };
   $('cloudForm').onsubmit = async (e) => {
     e.preventDefault();
@@ -671,7 +679,6 @@
   window.App = {
     ...onAi,
     http: cloud.answer,
-    redirected: cloud.redirected,
     offer: (title, text, fn) => ask(title, text, 'Поділитися', 'Закрити').then((y) => { if (y) fn(); }),
     saved(kind, ok) {
       if (!ok) { toast('Файл не збережено'); return; }
@@ -707,5 +714,5 @@
   theme(); drawChips(); drawEntry(); draw();
   if (loadFailed) ask('Журнал не прочитано', 'Файл журналу пошкоджено. Відновіть виміри з резервної копії в налаштуваннях.', 'Зрозуміло');
   else if (N.installHint && N.installHint()) ask('Додайте «Тиск» на початковий екран', 'У Safari натисніть «Поділитися», потім «На початковий екран» («Add to Home Screen»), і відкривайте застосунок звідти.\n\nУ вкладці Safari виміри можуть зникнути, а в застосунок з екрана вони не перейдуть.', 'Зрозуміло');
-  cloud.redirected().then((r) => { if (r === true) go('settings'); else if (!r) cloud.sync(); });
+  cloud.sync();
 })();
