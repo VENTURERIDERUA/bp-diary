@@ -1,0 +1,13 @@
+/* Лише для вебверсії: вирізи екрана iPhone і поля, на яких Safari не збільшує сторінку */
+html{-webkit-text-size-adjust:100%}
+input,textarea{font-size:16px!important}
+.app{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.toast{margin-bottom:env(safe-area-inset-bottom)}
+@media (min-width:960px){.app{height:100vh;height:100dvh}}
+@media print{.app{padding:0}}
+/* Телефон: обставини в один рядок, щоб кнопка «Зберегти» була видна без прокрутки */
+@media (max-width:639px){
+  .entry{padding:12px 14px;gap:9px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;flex:none;margin:0 -14px;padding:0 14px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}
+  .pad{flex:none;grid-auto-rows:56px}
+}

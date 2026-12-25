@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<title>Тиск</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тиск">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div class="app">
+  <section class="entry" id="entry" data-c="idle" aria-label="Новий вимір">
+    <div class="when">
+      <div>
+        <h1 id="entryTitle">Новий вимір</h1>
+        <p id="whenText"></p>
+      </div>
+      <label class="ghost" id="whenLabel">Змінити час<input type="datetime-local" id="whenInput" aria-label="Дата й час виміру"></label>
+      <button class="ghost" id="whenNow" hidden>Зараз</button>
+    </div>
+
+    <div class="read" id="read">
+      <button data-f="sys" aria-label="Верхній тиск"><span>Верхній</span><b></b></button>
+      <button data-f="dia" aria-label="Нижній тиск"><span>Нижній</span><b></b></button>
+      <button data-f="pulse" aria-label="Пульс"><span>Пульс</span><b></b></button>
+    </div>
+    <div class="vrow"><div><p class="verdict" id="verdict" aria-live="polite"></p><p id="firstText" hidden></p></div><button class="ghost" id="second" hidden></button></div>
+
+    <div class="chips" id="chips"></div>
+    <input id="note" class="note" maxlength="500" placeholder="Примітка" aria-label="Примітка" autocomplete="off" enterkeyhint="done">
+
+    <div class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="back" aria-label="Стерти цифру"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button class="save" id="save">Зберегти</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clear" class="small">Очистити</button><button data-k="0">0</button><button data-k="next" class="small">Далі</button>
+    </div>
+    <div class="editbar" id="editbar" hidden>
+      <button class="ghost" id="cancelEdit">Скасувати зміни</button>
+      <button class="ghost" id="deleteReading">Видалити вимір</button>
+    </div>
+  </section>
+
+  <section class="view">
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-t="journal">Журнал</button>
+      <button role="tab" data-t="chart">Графік</button>
+      <button role="tab" data-t="report">Звіт</button>
+      <button role="tab" data-t="ai">Аналіз ШІ</button>
+      <button role="tab" data-t="settings">Налаштування</button>
+    </nav>
+    <div class="period" id="period">
+      <button data-p="7">7 днів</button><button data-p="30">30 днів</button><button data-p="90">90 днів</button><button data-p="all">Усе</button><button data-p="custom">Дати</button>
+      <span id="customDates" hidden><input type="date" id="from" aria-label="Від дати"> – <input type="date" id="to" aria-label="До дати"></span>
+    </div>
+    <div class="panel" id="panel">
+      <div id="t-journal"></div>
+      <div id="t-chart" hidden></div>
+      <div id="t-report" hidden>
+        <div class="period" id="repLang" role="group" aria-label="Мова звіту"><button data-v="both">Укр + Eng</button><button data-v="uk">Українська</button><button data-v="en">English</button></div>
+        <div class="actions">
+          <button class="btn main" id="pdfShare">Поділитися звітом</button>
+          <button class="btn" id="print">Друк</button>
+          <button class="btn" id="csvSave">Зберегти CSV</button>
+          <button class="btn" id="csvShare">Надіслати CSV</button>
+        </div>
+        <p class="hint">«Поділитися звітом» створює PDF і відкриває список застосунків: WhatsApp, Telegram, пошта, Диск. CSV потрібен для Excel і Google Таблиць. Примітки, діагнози й ліки друкуються так, як ви їх записали.</p>
+        <article id="report"></article>
+      </div>
+      <div id="t-ai" hidden>
+        <label class="field">Ваше запитання (необов’язково)
+          <textarea id="aiQ" rows="2" maxlength="1000" placeholder="Наприклад: чи впливає біг на вечірній тиск?"></textarea></label>
+        <div class="two">
+          <section>
+            <h2>В іншому застосунку</h2>
+            <p>Готовий текст із вимірами й запитом відкриється в Claude, ChatGPT чи іншому застосунку, який ви виберете. Ключ не потрібен.</p>
+            <div class="actions"><button class="btn main" id="aiShare">Поділитися</button><button class="btn" id="aiCopy">Скопіювати</button></div>
+          </section>
+          <section>
+            <h2>Тут, через Claude API</h2>
+            <p id="aiKeyText"></p>
+            <div class="actions"><button class="btn main" id="aiAsk">Аналізувати</button><button class="btn" id="aiStop" hidden>Зупинити</button></div>
+          </section>
+        </div>
+        <div id="aiOut" aria-live="polite"></div>
+        <details><summary>Що саме буде надіслано</summary><pre id="aiPreview"></pre></details>
+      </div>
+      <div id="t-settings" hidden>
+        <h2>Зріст і вага</h2>
+        <div class="two">
+          <label class="field">Зріст, см<input id="s-height" inputmode="decimal" maxlength="5" autocomplete="off"></label>
+          <form class="field" id="weightForm"><label for="weightNew">Вага сьогодні, кг</label><span class="row"><input id="weightNew" inputmode="decimal" maxlength="5" autocomplete="off"><button class="btn">Записати</button></span></form>
+        </div>
+        <div id="bmi"></div>
+        <div id="s-weights"></div>
+        <p class="hint">Індекс маси тіла (ІМТ) дорівнює вазі в кілограмах, поділеній на квадрат зросту в метрах. Категорії ВООЗ для дорослих: до 18,5 недостатня вага; 18,5–24,9 нормальна; 25–29,9 надлишкова; від 30 ожиріння. ІМТ не розрізняє м’язи й жир.</p>
+
+        <h2>Для звіту</h2>
+        <div class="two">
+          <label class="field">Ім’я та прізвище<input id="s-name" maxlength="100" autocomplete="off"></label>
+          <label class="field">Рік народження<input id="s-year" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+        </div>
+        <label class="field">Діагнози й ліки, які варто знати лікарю та ШІ<textarea id="s-health" rows="2" maxlength="1000"></textarea></label>
+        <p class="hint">Ім’я друкується лише у звіті та ніколи не передається ШІ.</p>
+
+        <h2>Ціль тиску</h2>
+        <div class="radios" id="s-target">
+          <label><input type="radio" name="target" value="general"><span><b>Нижче 140/90</b>Для більшості людей без супутніх хвороб</span></label>
+          <label><input type="radio" name="target" value="risk"><span><b>Систолічний нижче 130</b>За серцево-судинних хвороб, діабету, хвороби нирок чи високого ризику</span></label>
+        </div>
+        <p class="hint">Обидві цілі взято з рекомендацій ВООЗ 2021 року. Свою уточніть у лікаря.</p>
+
+        <h2>Межі пульсу у спокої</h2>
+        <div class="two">
+          <label class="field">Сповільнений: нижче, уд/хв<input id="s-low" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+          <label class="field">Прискорений: вище, уд/хв<input id="s-high" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+        </div>
+        <p class="hint">Звичайний пульс дорослих у спокої 60–100 уд/хв. У тих, хто тренується, і з деякими ліками він буває нижчим. Категорій ВООЗ для пульсу немає. Якщо лікар назвав вам інші межі, впишіть їх тут. Нижче 40 і від 130 застосунок радить виміряти ще раз.</p>
+
+        <h2>Кольори</h2>
+        <table class="legend" id="legend"></table>
+        <p class="hint">Межі категорій узято з класифікації ВООЗ та Міжнародного товариства гіпертензії. Кольори дібрав застосунок, бо ВООЗ їх не встановлює. «Знижений» до цієї класифікації не входить. Один вимір ще не є діагнозом. Удома показники зазвичай трохи нижчі, ніж у лікаря, тому для середнього домашнього тиску лікарі орієнтуються на 135/85.</p>
+
+        <h2>Обставини</h2>
+        <p class="hint">Виміри з позначкою «не в середньому» показуються в журналі, але не змінюють середній тиск.</p>
+        <div id="s-tags"></div>
+        <form class="row" id="tagForm"><input id="tagNew" maxlength="60" placeholder="Нова обставина" aria-label="Нова обставина" autocomplete="off"><input id="tagEn" maxlength="60" placeholder="Англійською, для звіту" aria-label="Назва англійською" autocomplete="off"><button class="btn">Додати</button></form>
+
+        <h2>Ключ Claude API</h2>
+        <p id="keyState"></p>
+        <form class="row" id="keyForm"><input id="keyInput" type="password" placeholder="sk-ant-…" aria-label="Ключ API" autocomplete="off"><button class="btn">Зберегти ключ</button><button type="button" class="btn" id="keyDel">Видалити ключ</button></form>
+        <label class="field">Модель<input id="s-model" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <p class="hint">Ключ створюють у Claude Console (platform.claude.com). Він оплачується окремо від підписки Claude і зберігається <span id="keyWhere">на пристрої зашифрованим</span>.</p>
+
+        <h2>Об’єднання через OneDrive</h2>
+        <p id="cloudText" role="status"></p>
+        <p class="hint" id="cloudWho"></p>
+        <form id="cloudForm" hidden><div class="two"><label class="field">Пароль<input id="cloudPass" type="password" maxlength="100" autocomplete="off"></label><label class="field" id="cloudAgain">Ще раз<input id="cloudPass2" type="password" maxlength="100" autocomplete="off"></label></div><button class="btn main">Увімкнути об’єднання</button></form>
+        <div class="actions"><button class="btn main" id="cloudIn">Увійти в OneDrive</button><button class="btn main" id="cloudNow">Об’єднати зараз</button><button class="btn" id="cloudOff">Вимкнути</button></div>
+        <p class="hint">Файл лежить у теці «blood pressure app» і зашифрований вашим паролем. Зміни й видалення з’являються на другому пристрої, коли його відкрити з інтернетом.</p>
+
+        <h2>Резервна копія</h2>
+        <p id="backupState"></p>
+        <div class="actions"><button class="btn main" id="backup">Зберегти копію</button><button class="btn" id="restore">Відновити з копії</button></div>
+        <p class="hint">Журнал зберігається на цьому пристрої. Якщо видалити застосунок без копії та без об’єднання, виміри зникнуть.</p>
+
+        <h2>Вигляд</h2>
+        <div class="period" id="s-theme"><button data-v="auto">Як у системі</button><button data-v="light">Світлий</button><button data-v="dark">Темний</button></div>
+        <h2>Видалення</h2>
+        <div class="actions"><button class="btn danger" id="wipe">Видалити всі виміри</button></div>
+        <p class="hint" id="ver"></p>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden><span></span><button></button></div>
+<dialog id="menu"><h2></h2><p></p><button class="btn main" id="menuEdit">Змінити</button><button class="btn danger" id="menuDel">Видалити</button><button class="btn" id="menuClose">Закрити</button></dialog>
+<dialog id="dlg"><h2></h2><p></p><div class="actions"><button class="btn" value="no"></button><button class="btn main" value="yes"></button></div></dialog>
+<script src="native.js"></script>
+<script src="core.js"></script>
+<script src="cloud.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
