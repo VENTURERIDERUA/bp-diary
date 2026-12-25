@@ -1,0 +1,7 @@
+/* Only in the iPhone (web) version: screen cut-outs, and field text large enough that Safari does not zoom in */
+html{-webkit-text-size-adjust:100%}
+input,textarea,select{font-size:16px!important}
+.app{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.toast{margin-bottom:env(safe-area-inset-bottom)}
+@media (min-width:960px){.app{height:100vh;height:100dvh}}
+@media print{.app{padding:0}}

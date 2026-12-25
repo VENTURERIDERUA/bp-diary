@@ -459,6 +459,8 @@
       const n = C.merge(data, raw); persist(); drawChips(); draw(); toast(L.fill(T.added, { n }));
     },
     fail: (key) => toast(T[key]),
+    /* Only the web version: one more tap before sharing (texts in web/strings.js) */
+    offer: (key, fn) => ask(T[key + 'T'], T[key + 'X'], T.ok, T.cancel).then((yes) => { if (yes) fn(); }),
     themeChanged: theme,
     /* true if Back was handled inside */
     back() {
@@ -484,4 +486,5 @@
 
   applyLang(); theme(); drawChips(); drawEntry(); draw();
   if (broken) ask(T.app, T.broken, T.ok);
+  else if (N.installHint && N.installHint()) ask(T.homeT, T.homeX, T.ok);
 })();

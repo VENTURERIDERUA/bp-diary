@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BP Diary</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="A free blood pressure diary for iPhone and iPad. No ads, no account.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BP Diary">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+</head>
+<body>
+<div class="app">
+  <section class="entry" id="entry" data-c="idle" data-ia="new">
+    <div class="when">
+      <div><h1 id="entryTitle"></h1><p id="whenText"></p></div>
+      <label class="ghost" id="whenLabel"><span data-i="changeTime"></span><input type="datetime-local" id="whenInput" data-ia="changeTime"></label>
+      <button class="ghost" id="whenNow" data-i="now" hidden></button>
+    </div>
+    <div class="read" id="read" dir="ltr">
+      <button data-f="sys"><span data-i="sys"></span><b></b></button>
+      <button data-f="dia"><span data-i="dia"></span><b></b></button>
+      <button data-f="pulse"><span data-i="pulse"></span><b></b></button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="chips" id="chips"></div>
+    <input id="note" class="note" maxlength="500" data-ip="note" autocomplete="off" enterkeyhint="done" dir="auto">
+    <div class="pad" id="pad" dir="ltr">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="back" data-ia="erase"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button class="save" id="save" data-i="save"></button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clear" class="small" data-i="clear"></button><button data-k="0">0</button><button data-k="next" class="small" data-i="next"></button>
+    </div>
+    <div class="editbar" id="editbar" hidden><button class="ghost" id="cancelEdit" data-i="cancel"></button><button class="ghost" id="deleteReading" data-i="del"></button></div>
+  </section>
+
+  <section class="view">
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-t="journal" data-i="journal"></button><button role="tab" data-t="chart" data-i="chart"></button><button role="tab" data-t="report" data-i="report"></button><button role="tab" data-t="settings" data-i="settings"></button>
+    </nav>
+    <div class="period" id="period">
+      <button data-p="7" data-i="d7"></button><button data-p="30" data-i="d30"></button><button data-p="90" data-i="d90"></button><button data-p="all" data-i="all"></button><button data-p="custom" data-i="dates"></button>
+      <span id="customDates" hidden><input type="date" id="from" data-ia="from"> – <input type="date" id="to" data-ia="to"></span>
+    </div>
+    <div class="panel" id="panel">
+      <div id="t-journal"></div>
+      <div id="t-chart" hidden></div>
+      <div id="t-report" hidden>
+        <div class="two langs"><label class="field"><span data-i="lang1"></span><select id="rep1"></select></label><label class="field"><span data-i="lang2"></span><select id="rep2"></select></label></div>
+        <div class="actions"><button class="btn main" id="pdfShare" data-i="share"></button><button class="btn" id="print" data-i="print"></button><button class="btn" id="csvSave" data-i="csvSave"></button><button class="btn" id="csvShare" data-i="csvShare"></button></div>
+        <p class="hint" data-i="repHint"></p>
+        <article id="report"></article>
+      </div>
+      <div id="t-settings" hidden>
+        <label class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg> <span data-i="lang"></span> · Language<select id="s-lang"></select></label>
+
+        <h2 data-i="body" id="bodyH"></h2>
+        <div class="two">
+          <label class="field"><span id="l-height"></span><input id="s-height" inputmode="decimal" maxlength="5" autocomplete="off"></label>
+          <form class="field" id="weightForm"><label for="weightNew" id="l-weight"></label><span class="row"><input id="weightNew" inputmode="decimal" maxlength="5" autocomplete="off"><button class="btn" data-i="record"></button></span></form>
+        </div>
+        <div id="bmi"></div>
+        <div id="s-weights"></div>
+        <p class="hint" data-i="bmiHint"></p>
+
+        <h2 data-i="forRep"></h2>
+        <div class="two">
+          <label class="field"><span data-i="name"></span><input id="s-name" maxlength="100" autocomplete="off" dir="auto"></label>
+          <label class="field"><span data-i="born"></span><input id="s-year" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+        </div>
+        <label class="field"><span data-i="health"></span><textarea id="s-health" rows="2" maxlength="1000" dir="auto"></textarea></label>
+
+        <h2 data-i="goalT"></h2>
+        <div class="radios" id="s-target">
+          <label><input type="radio" name="target" value="general"><span><b data-i="gen"></b><span data-i="genX"></span></span></label>
+          <label><input type="radio" name="target" value="risk"><span><b data-i="risk"></b><span data-i="riskX"></span></span></label>
+        </div>
+        <p class="hint" data-i="goalHint"></p>
+
+        <h2 data-i="pLim"></h2>
+        <div class="two">
+          <label class="field"><span id="l-low"></span><input id="s-low" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+          <label class="field"><span id="l-high"></span><input id="s-high" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+        </div>
+        <p class="hint" data-i="pSet"></p>
+
+        <h2 data-i="colours"></h2>
+        <table class="legend" id="legend"></table>
+        <p class="hint" data-i="colHint"></p>
+
+        <h2 data-i="tags"></h2>
+        <p class="hint" data-i="tagsHint"></p>
+        <div id="s-tags"></div>
+        <form class="row" id="tagForm"><input id="tagNew" maxlength="60" data-ip="newTag" autocomplete="off" dir="auto"><button class="btn" data-i="add"></button></form>
+
+        <h2 data-i="backupT"></h2>
+        <p id="backupState"></p>
+        <div class="actions"><button class="btn main" id="backup" data-i="backup"></button><button class="btn" id="restore" data-i="restore"></button></div>
+        <p class="hint" data-i="backupHint"></p>
+
+        <h2 data-i="look"></h2>
+        <div class="period" id="s-theme"><button data-v="auto" data-i="auto"></button><button data-v="light" data-i="light"></button><button data-v="dark" data-i="dark"></button></div>
+        <div class="actions wipe"><button class="btn danger" id="wipe" data-i="wipe"></button></div>
+        <p class="hint" data-i="about"></p>
+        <p class="hint" data-i="privacy"></p>
+        <p class="hint" id="ver"></p>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden><span></span><button></button></div>
+<dialog id="dlg"><h2></h2><p></p><div class="actions"><button class="btn" value="no"></button><button class="btn main" value="yes"></button></div></dialog>
+<script src="i18n/index.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/es.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/it.js"></script>
+<script src="i18n/pt.js"></script>
+<script src="i18n/pl.js"></script>
+<script src="i18n/ro.js"></script>
+<script src="i18n/uk.js"></script>
+<script src="i18n/ru.js"></script>
+<script src="i18n/tr.js"></script>
+<script src="i18n/ar.js"></script>
+<script src="i18n/hi.js"></script>
+<script src="i18n/id.js"></script>
+<script src="i18n/zh.js"></script>
+<script src="i18n/ja.js"></script>
+<script src="i18n/ko.js"></script>
+<script src="strings.js"></script>
+<script src="native.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="check.js"></script>
+</body>
+</html>
