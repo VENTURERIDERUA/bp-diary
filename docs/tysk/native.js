@@ -42,7 +42,7 @@
     copy: (t) => { if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => window.App.message('Не вдалося скопіювати')); },
     isDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
     bars: (dark) => { document.querySelector('meta[name=theme-color]').content = dark ? '#12191d' : '#ffffff'; },
-    version: () => `${'2.1'} (веб)`,
+    version: () => `${'2.2'} (веб)`,
 
     hasKey: () => !!get('tysk.key'), setKey: (k) => set('tysk.key', k),
     stopAsk() { run++; if (abort) abort.abort(); abort = null; },

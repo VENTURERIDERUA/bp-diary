@@ -18,12 +18,16 @@
   const ui = { tab: 'journal', period: { kind: '30', from: '', to: '' }, shown: 60, f: { sys: '', dia: '', pulse: '' }, cur: 'sys', fresh: true, tags: new Set(), when: '', edit: null, first: null, asking: false };
 
   let snap = C.snapshot(data);
+  let unsent = false;
   function persist() {
     let ok = false;
-    snap = C.touch(data, snap, Date.now());
+    const next = C.touch(data, snap, Date.now());
+    /* Тема, дата копії й аналіз ШІ лише для цього пристрою: через них спільний файл не переписуємо. */
+    unsent = unsent || next.size !== snap.size || [...next].some(([k, v]) => snap.get(k) !== v);
+    snap = next;
     try { ok = N.save(JSON.stringify(data)); } catch (e) { ok = false; }
     if (!ok) ask('Не вдалося зберегти', 'Журнал не записався на пристрій. Перевірте вільне місце й збережіть резервну копію в налаштуваннях.', 'Зрозуміло');
-    if (ok) cloud.changed();
+    if (ok && unsent) { unsent = false; cloud.changed(); }
     return ok;
   }
 
@@ -390,7 +394,7 @@
     const catCell = (r) => { const c = C.classify(r.sys, r.dia); return line(c.name + pulseText(r), c.en + pulseText(r, 1)); };
     const enN = (n) => `${n} reading${n === 1 ? '' : 's'}`;
     const span = (x) => (x ? `${x[0]}–${x[1]}` : '–');
-    const avgRow = (uk, en, a) => `<tr><td>${line(uk, en)}</td><td>${a ? chip(a) : '–'}</td><td>${a ? pulseNum(a, true) : '–'}</td><td>${a ? catCell(a) : '–'}</td><td>${a ? a.n : 0}</td></tr>`;
+    const avgRow = (uk, en, a, sum) => `<tr${sum ? ' class="whole"' : ''}><td>${line(uk, en)}</td><td>${a ? chip(a) : '–'}</td><td>${a ? pulseNum(a, true) : '–'}</td><td>${a ? catCell(a) : '–'}</td><td>${a ? a.n : 0}</td></tr>`;
     const th = (...a) => `<thead><tr>${a.map((x) => `<th>${x ? line(...x) : ''}</th>`).join('')}</tr></thead>`;
     const tags = (r) => line(esc(r.tags.join('; ')), esc(r.tags.map((n) => C.tagEn(n, data.tags)).join('; ')));
     const RP = points(list, 88), per = periodText(list), t = target();
@@ -411,8 +415,8 @@
       ${B.height || B.last ? para(bodyText('uk'), bodyText('en')) : ''}
       ${S.health ? `<p>${C.pick(lang, 'Діагнози й ліки', 'Conditions and medication')}: ${esc(S.health)}</p>` : ''}
       <div class="keep"><h2>${line('Середні значення у спокої', 'Averages at rest')}</h2>
-      <table>${th(null, ['Тиск, мм рт. ст.', 'BP, mmHg'], ['Пульс, уд/хв', 'Pulse, bpm'], ['Категорія', 'Category'], ['Вимірів', 'Readings'])}<tbody>
-      ${avgRow('Увесь період', 'Whole period', s.avg)}${avgRow('Ранок (4–12)', 'Morning (4–12 h)', s.morning)}${avgRow('День (12–18)', 'Afternoon (12–18 h)', s.day)}${avgRow('Вечір (18–4)', 'Evening (18–4 h)', s.evening)}</tbody></table>
+      <table class="avg">${th(null, ['Тиск, мм рт. ст.', 'BP, mmHg'], ['Пульс, уд/хв', 'Pulse, bpm'], ['Категорія', 'Category'], ['Вимірів', 'Readings'])}<tbody>
+      ${avgRow('Увесь період', 'Whole period', s.avg, true)}${avgRow('Ранок (4–12)', 'Morning (4–12 h)', s.morning)}${avgRow('День (12–18)', 'Afternoon (12–18 h)', s.day)}${avgRow('Вечір (18–4)', 'Evening (18–4 h)', s.evening)}</tbody></table>
       <div class="gap">${para(
         `${s.target == null ? '' : `У межах цілі: ${s.target}% вимірів у спокої. `}Розмах: верхній ${span(s.sys)}, нижній ${span(s.dia)}, пульс ${span(s.pulse)}.${s.pulse ? ` Пульс у спокої поза межами ${lim}: ${nReadings(out)}.` : ''}${s.active ? ` До середнього не входять ${nReadings(s.active)} після навантаження, кави чи стресу.` : ''}`,
         `${s.target == null ? '' : `Within goal: ${s.target}% of readings at rest. `}Range: systolic ${span(s.sys)}, diastolic ${span(s.dia)}, pulse ${span(s.pulse)}.${s.pulse ? ` Resting pulse outside ${lim} bpm: ${enN(out)}.` : ''}${s.active ? ` Averages exclude ${enN(s.active)} taken after exertion, coffee or stress.` : ''}`)}</div></div>

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const W = 595.28, H = 841.89, M = 40, CW = W - 2 * M, BOTTOM = H - 46;
-  const INK = [23, 34, 42], DIM = [76, 90, 98], LINE = [207, 214, 218];
+  const INK = [23, 34, 42], DIM = [76, 90, 98], LINE = [207, 214, 218], SOFT = [240, 243, 244];
   const COLS = { 5: [0.24, 0.2, 0.17, 0.27, 0.12], 6: [0.135, 0.075, 0.12, 0.08, 0.235, 0.355] };
   const rgb = (css) => (css.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
 
@@ -50,24 +50,27 @@
       y += 3;
     }
     function table(el) {
-      const rows = Array.from(el.rows), widths = COLS[rows[0].cells.length].map((k) => k * CW), PAD = 4;
+      const rows = Array.from(el.rows), widths = COLS[rows[0].cells.length].map((k) => k * CW), IN = el.classList.contains('avg') ? 7 : 0;
       const measure = (tr) => {
-        const head = !!tr.closest('thead');
-        const cells = Array.from(tr.cells).map((td, i) => { const chip = td.querySelector('.bp'); return chip ? { chip } : { ls: lines(td, widths[i] - 8, head || !!td.querySelector('.pf'), head ? 8.5 : 9, 7.8) }; });
-        return { head, cells, h: Math.max(...cells.map((c) => (c.chip ? 15 : height(c.ls)))) + 2 * PAD };
+        const head = !!tr.closest('thead'), sum = tr.classList.contains('whole'), PAD = sum ? 7 : 4;
+        const cells = Array.from(tr.cells).map((td, i) => { const chip = td.querySelector('.bp'); return chip ? { chip } : { ls: lines(td, widths[i] - 8 - (i ? 0 : IN), head || sum || !!td.querySelector('.pf'), head ? 8.5 : sum ? 10.5 : 9, 7.8) }; });
+        const inner = Math.max(...cells.map((c) => (c.chip ? (sum ? 21 : 15) : height(c.ls))));
+        return { head, sum, PAD, cells, inner, h: inner + 2 * PAD };
       };
       const paint = (r) => {
-        let x = M;
+        let x = M; const PAD = r.PAD;
+        if (r.sum) { doc.setFillColor(...SOFT); doc.rect(M, y, CW, r.h, 'F'); }
         r.cells.forEach((c, i) => {
           if (c.chip) {
             const st = getComputedStyle(c.chip);
-            doc.setFillColor(...rgb(st.backgroundColor)); doc.roundedRect(x, y + PAD - 1.5, 48, 15, 3.5, 3.5, 'F');
-            font(true, 9.5); doc.setTextColor(...rgb(st.color)); doc.text(c.chip.textContent, x + 24, y + PAD + 9.3, { align: 'center' });
-          } else put(c.ls, x, y + PAD);
+            const w = r.sum ? 66 : 48, h = r.sum ? 21 : 15, top = r.sum ? y + (r.h - h) / 2 : y + PAD - 1.5;
+            doc.setFillColor(...rgb(st.backgroundColor)); doc.roundedRect(x, top, w, h, 3.5, 3.5, 'F');
+            font(true, r.sum ? 13.5 : 9.5); doc.setTextColor(...rgb(st.color)); doc.text(c.chip.textContent, x + w / 2, top + (r.sum ? 15.3 : 10.8), { align: 'center' });
+          } else put(c.ls, x + (i ? 0 : IN), y + PAD + (r.sum ? (r.inner - height(c.ls)) / 2 : 0));
           x += widths[i];
         });
         y += r.h;
-        doc.setDrawColor(...(r.head ? INK : LINE)); doc.setLineWidth(r.head ? 1 : 0.6); doc.line(M, y, W - M, y);
+        doc.setDrawColor(...(r.head || r.sum ? INK : LINE)); doc.setLineWidth(r.head || r.sum ? 1 : 0.6); doc.line(M, y, W - M, y);
       };
       const head = measure(rows[0]);
       paint(head);

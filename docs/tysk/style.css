@@ -146,6 +146,9 @@ pre{white-space:pre-wrap;font:14px/1.5 Golos,sans-serif;background:var(--soft);b
 #report th{text-align:left;font-weight:600;font-size:13px;border-bottom:1.5px solid var(--ink);padding:5px 8px 5px 0;vertical-align:bottom}
 #report td{border-bottom:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:top}
 #report .bp{display:inline-block;font-size:14px;padding:1px 8px;border-radius:5px;min-width:66px}
+#report .avg td:first-child,#report .avg th:first-child{padding-left:10px}
+#report .whole td{background:var(--soft);border-bottom:1.5px solid var(--ink);padding-top:10px;padding-bottom:10px;font-size:1.15em;font-weight:650;vertical-align:middle}
+#report .whole .bp{font-size:1.3em;padding:3px 10px;white-space:nowrap}
 #report .en{display:block;color:var(--dim);font-weight:400;font-size:.88em}
 #report h1 .en{font-size:.75em}
 #report .enp{color:var(--dim)}
@@ -202,6 +205,8 @@ form.field .row{margin:4px 0 0;flex-wrap:nowrap}form.field .row input{flex:1 1 8
   .item{grid-template-columns:46px 96px 50px minmax(0,1fr);gap:9px}
   .panel{padding:14px 14px 40px}.period{padding:12px 14px 0}.tabs{padding:4px 6px 0}
   #report{padding:14px;overflow-x:auto}
+  #report .avg td,#report .avg th{padding-right:5px}#report .avg td:first-child,#report .avg th:first-child{padding-left:5px}
+  #report .avg th{font-size:12px}#report .whole td{font-size:1em}#report .whole .bp{font-size:1.25em;padding:3px 6px}#report .avg .bp{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
