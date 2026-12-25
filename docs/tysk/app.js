@@ -616,13 +616,16 @@
       : `Об’єднано: ${C.dmy(last)}, ${last.slice(11)}.`;
     $('cloudWho').textContent = s.on && s.who ? s.who : '';
     $('cloudIn').hidden = !s.can || (s.on && !s.need); $('cloudRepo').hidden = s.need;
-    $('cloudForm').hidden = !s.on || s.need || s.key || s.exists === null;
-    $('cloudAgain').hidden = !!s.exists;
+    if (!s.key || s.need) ui.newPass = false;
+    $('cloudForm').hidden = !s.on || s.need || (s.key ? !ui.newPass : s.exists === null);
+    $('cloudAgain').hidden = !s.key && !!s.exists;
+    $('cloudForm').querySelector('.main').textContent = s.key ? 'Зберегти новий пароль' : 'Увімкнути об’єднання';
+    $('cloudNew').hidden = !s.key || s.need; $('cloudNew').textContent = ui.newPass ? 'Не змінювати' : 'Змінити пароль';
     $('cloudNow').hidden = !s.on || s.need || !(s.key || s.error); $('cloudNow').disabled = s.busy;
     $('cloudOff').hidden = !s.on; $('cloudOff').textContent = s.key ? 'Вимкнути' : 'Вийти';
   }
   $('cloudRepo').onclick = () => N.openUrl('https://github.com/new?name=tysk-data&visibility=private');
-  $('cloudToken').onclick = () => N.openUrl('https://github.com/settings/personal-access-tokens/new?name=tysk&expires_in=366&contents=write');
+  $('cloudToken').onclick = () => N.openUrl(`https://github.com/settings/personal-access-tokens/new?name=${N.installHint ? 'tysk-iphone' : 'tysk-tablet'}-${C.stamp(new Date()).slice(0, 16).replace(/\D/g, '')}&expires_in=366&contents=write`);
   $('cloudIn').onsubmit = async (e) => {
     e.preventDefault();
     const a = $('cloudKey'), b = $('cloudIn').querySelector('.main');
@@ -636,15 +639,18 @@
   $('cloudOff').onclick = async () => {
     if (await ask('Вимкнути об’єднання?', 'Виміри залишаться тут і на GitHub. Нові більше не потраплятимуть на інший пристрій.', 'Вимкнути', 'Залишити')) cloud.signOut();
   };
+  const showPass = (on) => { $('cloudPass').type = $('cloudPass2').type = on ? 'text' : 'password'; $('cloudShow').textContent = on ? 'Сховати пароль' : 'Показати пароль'; $('cloudShow').setAttribute('aria-pressed', String(on)); };
+  $('cloudShow').onclick = () => showPass($('cloudPass').type === 'password');
+  $('cloudNew').onclick = () => { ui.newPass = !ui.newPass; $('cloudPass').value = $('cloudPass2').value = ''; showPass(false); drawCloud(); if (ui.newPass) $('cloudPass').focus(); };
   $('cloudForm').onsubmit = async (e) => {
     e.preventDefault();
-    const a = $('cloudPass'), b = $('cloudPass2'), go = $('cloudForm').querySelector('button');
+    const a = $('cloudPass'), b = $('cloudPass2'), go = $('cloudForm').querySelector('.main'), fresh = cloud.state().key;
     if (a.value.length < 8) { toast('Пароль має бути не коротшим за 8 знаків'); return; }
     if (!$('cloudAgain').hidden && a.value !== b.value) { toast('Паролі не збігаються'); return; }
-    go.disabled = true; a.blur(); b.blur(); toast('Перевіряю пароль…');
-    const err = await cloud.password(a.value);
+    go.disabled = true; a.blur(); b.blur(); toast(fresh ? 'Змінюю пароль…' : 'Перевіряю пароль…');
+    const err = await (fresh ? cloud.change(a.value) : cloud.password(a.value));
     go.disabled = false;
-    if (err) toast(err); else { a.value = b.value = ''; toast('Об’єднання ввімкнено'); }
+    if (err) ask(fresh ? 'Пароль не змінено' : 'Не вдалося ввімкнути', err, 'Зрозуміло'); else { a.value = b.value = ''; showPass(false); ui.newPass = false; toast(fresh ? 'Пароль змінено. Введіть його на іншому пристрої.' : 'Об’єднання ввімкнено'); }
     drawCloud();
   };
 

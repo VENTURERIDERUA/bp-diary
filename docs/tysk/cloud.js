@@ -28,7 +28,11 @@
     const iv = random(12), data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(S.key), await pipe(enc.encode(JSON.stringify(obj)), new CompressionStream('gzip')));
     return JSON.stringify({ app: 'tysk', v: 2, kdf: 'PBKDF2-SHA256', iter: ITER, salt: S.salt, iv: b64(iv), data: b64(data) });
   }
-  const unseal = async (box, key) => JSON.parse(dec.decode(await pipe(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, await aes(key), bytes(box.data)), new DecompressionStream('gzip'))));
+  /* Хибний пароль видно лише з розшифрування. Збій далі має іншу причину, тому й назву іншу. */
+  async function unseal(box, key) {
+    let raw; try { raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, await aes(key), bytes(box.data)); } catch (e) { throw fail('pass'); }
+    try { return JSON.parse(dec.decode(await pipe(raw, new DecompressionStream('gzip')))); } catch (e) { throw fail('unpack', e.message || e.name); }
+  }
 
   /* ---------- мережа ---------- */
   const fail = (code, text) => Object.assign(new Error(text || code), { code });
@@ -66,9 +70,10 @@
     offline: 'Немає зв’язку. Зміни збережено тут, об’єднаю пізніше.', server: 'GitHub не відповідає. Спробую ще раз пізніше.',
     login: 'Ключ не діє або його строк минув. Створіть новий.', rights: 'Ключ не дозволяє записувати. Створіть новий із дозволом Contents: Read and write.',
     repo: `Ключ не бачить сховища ${REPO}. Перевірте, що воно створене і вибране в ключі.`,
+    pass: 'Пароль не підходить. Введіть той, що задали на іншому пристрої.',
     file: `Файл у сховищі пошкоджено. Видаліть ${FILE} на GitHub і об’єднайте знову.`, version: 'Файл створила інша версія. Оновіть застосунок на обох пристроях.',
   };
-  const say = (e) => TEXT[e.code] || `Збій об’єднання: ${e.message}`;
+  const say = (e) => TEXT[e.code] || (e.code === 'unpack' && `Пароль правильний, але журнал не розпакувався: ${e.message}`) || `Збій об’єднання: ${e.message}`;
 
   /* Ключ доступу. Повертає текст помилки або ''. Відкрите сховище не приймаємо. */
   async function connect(raw) {
@@ -92,7 +97,7 @@
       if (sha && sha !== seen) {
         const box = await download(sha);
         if (box.salt !== S.salt) { delete S.key; delete S.salt; keep(); return; }
-        let remote; try { remote = await unseal(box, S.key); } catch (e) { throw fail('file'); }
+        let remote; try { remote = await unseal(box, S.key); } catch (e) { throw e.code === 'pass' ? fail('file') : e; }
         const m = C.syncMerge(hooks.data(), remote);
         if (m.changed && !hooks.merged(m)) throw fail('save');
         seen = sha; dirty = m.push;
@@ -128,13 +133,27 @@
   async function password(p) {
     try {
       const sha = await info(), box = sha && await download(sha), salt = box ? box.salt : b64(random(16)), key = await derive(p, salt);
-      if (box) { try { await unseal(box, key); } catch (e) { return 'Пароль не підходить. Введіть той, що задали на іншому пристрої.'; } }
+      if (box) await unseal(box, key);
       S.salt = salt; S.key = key; keep(); seen = ''; dirty = true;
     } catch (e) { tell(); return say(e); }
     await sync(); return '';
   }
+  /* Новий пароль із пристрою, який уже об'єднано. Інші пристрої побачать нову сіль і запитають його. */
+  const idle = async () => { while (busy) await new Promise((ok) => setTimeout(ok, 50)); };
+  async function change(p) {
+    const g = gen; await idle(); await sync(); await idle();
+    if (g !== gen) return '';
+    if (!S.key || S.need || error) return error || (S.need ? TEXT.login : 'Спершу введіть чинний пароль.');
+    const old = { salt: S.salt, key: S.key }, salt = b64(random(16)), key = await derive(p, salt);
+    await idle(); if (g !== gen) return '';
+    S.salt = salt; S.key = key; dirty = true; keep(); await sync(); await idle();
+    if (g !== gen) return '';
+    if (S.key === key && !dirty && !error && !S.need) return '';
+    /* Не записалося: лишаємо старий пароль, щоб пристрої не розійшлися. */
+    S.salt = old.salt; S.key = old.key; seen = ''; dirty = true; keep(); tell(); return `Пароль не змінено. ${error || (S.need ? TEXT.login : 'Спробуйте ще раз.')}`;
+  }
   return {
-    answer, sync, password, connect,
+    answer, sync, password, change, connect,
     changed() { dirty = true; if (S.key && !S.need) { clearTimeout(timer); timer = setTimeout(sync, 2000); } },
     flush() { if (timer) sync(); },
     signOut() { gen++; S = {}; seen = ''; error = ''; exists = null; clearTimeout(timer); timer = 0; keep(); tell(); },
