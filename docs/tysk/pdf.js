@@ -40,7 +40,7 @@
       const big = el.tagName === 'H1', ls = lines(el, CW, true, big ? 18 : 12, big ? 13 : 9.5), next = el.nextElementSibling;
       const svg = next && next.querySelector('svg');
       if (!big) y += 12;
-      room(height(ls) + (svg ? chartHeight(svg) : 80));
+      room(height(ls) + (svg ? chartHeight(svg) + 5 : 80));
       y = put(ls, M, y) + 5;
     }
     function para(el) {
@@ -96,6 +96,15 @@
         } else if (e.tagName === 'rect') {
           const w = n(e, 'width'), hh = Math.max(n(e, 'height'), 1), r = Math.min(n(e, 'rx'), w / 2, hh / 2);
           doc.setFillColor(...rgb(getComputedStyle(e).fill)); doc.roundedRect(X(e, 'x'), Y(e, 'y'), w, hh, r, r, 'F');
+        } else if (e.tagName === 'polyline') {
+          const p = e.getAttribute('points').split(' ').map((q) => q.split(',').map((v) => Number(v) * k));
+          doc.setDrawColor(...(e.classList.contains('ls') ? INK : DIM)); doc.setLineWidth(2 * k); doc.setLineJoin('round');
+          for (let i = 1; i < p.length; i++) doc.line(M + p[i - 1][0], y + p[i - 1][1], M + p[i][0], y + p[i][1]);
+        } else if (e.tagName === 'circle') {
+          const ring = e.classList.contains('pr'), bp = e.classList.contains('bd');
+          doc.setFillColor(...(ring ? [255, 255, 255] : bp ? rgb(getComputedStyle(e).fill) : DIM));
+          doc.setDrawColor(...(ring ? INK : [255, 255, 255])); doc.setLineWidth((ring ? 3 : 2) * k);
+          doc.circle(X(e, 'cx'), Y(e, 'cy'), n(e, 'r'), bp ? 'F' : 'FD');
         } else if (e.tagName === 'text') {
           const goal = e.classList.contains('goalt');
           font(goal, 9); doc.setTextColor(...(goal ? INK : DIM));

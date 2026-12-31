@@ -131,6 +131,7 @@ pre{white-space:pre-wrap;font:14px/1.5 Golos,sans-serif;background:var(--soft);b
 .chart .goalt{fill:var(--ink);font-weight:600}
 .chart .pl{stroke:var(--dim);stroke-width:2;fill:none;stroke-linejoin:round}.chart .pd{fill:var(--dim);stroke:var(--bg);stroke-width:2}
 .chart .pr{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+.chart .ls,.chart .ld{stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round}.chart .ld{stroke:var(--dim)}.chart .bd{fill:var(--c)}
 .chart .cur{stroke:var(--ink);stroke-width:1.5}
 .ch{font-size:17px;font-weight:650;margin:22px 0 4px}
 .pick{min-height:48px;font-size:15px;color:var(--dim)}
