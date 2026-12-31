@@ -330,13 +330,9 @@
     const long = pts.length > 1 && C.parse(pts[pts.length - 1].t) - C.parse(pts[0].t) > 300 * 864e5;
     pts.forEach((p, i) => { const d = p.t.slice(0, 10); if (d !== prev && x(i) - last > 50) { s += `<text x="${x(i)}" y="${H - 5}" text-anchor="middle">${long ? d.slice(5, 7) + '.' + d.slice(0, 4) : d.slice(8) + '.' + d.slice(5, 7)}</text>`; last = x(i); } prev = d; });
     if (kind === 'bp') {
+      const w = Math.max(3, Math.min(12, slot * 0.55));
+      pts.forEach((p, i) => { s += `<rect class="c-${C.classify(p.sys, p.dia).id}" style="fill:var(--c)" x="${x(i) - w / 2}" y="${y(p.sys)}" width="${w}" height="${y(p.dia) - y(p.sys)}" rx="${Math.min(4, w / 2)}"/>`; });
       for (const v of [t.s, t.d]) s += `<line class="goal" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="goalt" x="${W - Rr + 6}" y="${y(v) + 4}">${lang === 'en' ? 'goal' : 'ціль'} ${v}</text>${lang === 'both' ? `<text class="goalt" x="${W - Rr + 6}" y="${y(v) + 18}">goal ${v}</text>` : ''}`;
-      /* дві лінії, а колір кожної точки показує категорію виміру */
-      const r = Math.max(2.6, Math.min(5.5, slot * 0.42));
-      for (const [k, c] of [['sys', 'ls'], ['dia', 'ld']]) {
-        s += `<polyline class="${c}" points="${pts.map((p, i) => `${x(i)},${y(p[k])}`).join(' ')}"/>`;
-        s += pts.map((p, i) => `<circle class="bd c-${C.classify(p.sys, p.dia).id}" cx="${x(i)}" cy="${y(p[k])}" r="${r}"/>`).join('');
-      }
     } else {
       const pp = pts.map((p, i) => [x(i), p.pulse]).filter((p) => p[1] != null);
       s += `<polyline class="pl" points="${pp.map((p) => `${p[0]},${y(p[1])}`).join(' ')}"/>`;
@@ -356,7 +352,7 @@
     const pulse = chart(P, W, 'pulse');
     const row = (n, a) => `<tr><td>${n}</td><td>${a ? `<span class="cat c-${C.classify(a.sys, a.dia).id}"><i class="dot"></i><b>${pair(a)}</b></span>` : '–'}</td><td>${a && a.pulse != null ? 'пульс ' + a.pulse : ''}</td><td>${a ? nReadings(a.n) : ''}</td></tr>`;
     el.innerHTML = `<p class="ch" style="margin-top:0">Тиск, мм рт. ст.</p>
-      <p class="pick" id="pick">Темна лінія: верхній тиск, сіра: нижній. Колір точки: категорія${P.by ? `. Кожна точка: середнє у спокої за ${P.by}` : ''}. Торкніться графіка, щоб побачити числа.</p>
+      <p class="pick" id="pick">Смуга йде від нижнього тиску до верхнього. ${P.by ? `Кожна смуга показує середнє у спокої за ${P.by}.` : 'Виміри стоять по черзі.'} Торкніться графіка, щоб побачити числа.</p>
       <div class="chart">${chart(P, W, 'bp')}</div>
       ${pulse ? `<p class="ch">Пульс, уд/хв</p><p class="hint">Пунктир показує межі пульсу у спокої, кільця показують виміри поза ними. Високий пульс після навантаження, кави чи стресу не виділяється.</p><div class="chart">${pulse}</div>` : ''}
       <p class="ch">Скільки вимірів у кожній категорії</p>
@@ -426,8 +422,7 @@
       <div class="gap">${para(
         `${s.target == null ? '' : `У межах цілі: ${s.target}% вимірів у спокої. `}Розмах: верхній ${span(s.sys)}, нижній ${span(s.dia)}, пульс ${span(s.pulse)}.${s.pulse ? ` Пульс у спокої поза межами ${lim}: ${nReadings(out)}.` : ''}${s.active ? ` До середнього не входять ${nReadings(s.active)} після навантаження, кави чи стресу.` : ''}`,
         `${s.target == null ? '' : `Within goal: ${s.target}% of readings at rest. `}Range: systolic ${span(s.sys)}, diastolic ${span(s.dia)}, pulse ${span(s.pulse)}.${s.pulse ? ` Resting pulse outside ${lim} bpm: ${enN(out)}.` : ''}${s.active ? ` Averages exclude ${enN(s.active)} taken after exertion, coffee or stress.` : ''}`)}</div></div>
-      <div class="keep"><h2>${line(`Графік тиску, мм рт. ст.${byUk}`, `Blood pressure chart, mmHg${byEn}`)}</h2><div class="chart">${chart(RP, 700, 'bp', lang, 192)}</div>
-      <p>${lang === 'both' ? 'Темна лінія: верхній тиск / systolic, сіра: нижній / diastolic. Колір точки: категорія / category.' : C.pick(lang, 'Темна лінія: верхній тиск, сіра: нижній. Колір точки: категорія виміру.', 'Dark line: systolic, grey line: diastolic. Dot colour: category of the reading.')}</p></div>
+      <div class="keep"><h2>${line(`Графік тиску, мм рт. ст.${byUk}`, `Blood pressure chart, mmHg${byEn}`)}</h2><div class="chart">${chart(RP, 700, 'bp', lang, 210)}</div></div>
       ${pulseSvg ? `<div class="keep"><h2>${line(`Графік пульсу, уд/хв${byUk}`, `Pulse chart, bpm${byEn}`)}</h2><div class="chart">${pulseSvg}</div>
       ${RP.pts.some(flag) ? `<p>${lang === 'both' ? `Кільце: пульс у спокої поза межами / resting pulse outside ${lim}.` : C.pick(lang, `Кільце: пульс у спокої поза межами ${lim}.`, `Ring: resting pulse outside ${lim} bpm.`)}</p>` : ''}</div>` : ''}
       <h2>${line('Виміри', 'Readings')}</h2>

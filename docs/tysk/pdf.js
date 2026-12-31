@@ -98,13 +98,13 @@
           doc.setFillColor(...rgb(getComputedStyle(e).fill)); doc.roundedRect(X(e, 'x'), Y(e, 'y'), w, hh, r, r, 'F');
         } else if (e.tagName === 'polyline') {
           const p = e.getAttribute('points').split(' ').map((q) => q.split(',').map((v) => Number(v) * k));
-          doc.setDrawColor(...(e.classList.contains('ls') ? INK : DIM)); doc.setLineWidth(2 * k); doc.setLineJoin('round');
+          doc.setDrawColor(...DIM); doc.setLineWidth(2 * k); doc.setLineJoin('round');
           for (let i = 1; i < p.length; i++) doc.line(M + p[i - 1][0], y + p[i - 1][1], M + p[i][0], y + p[i][1]);
         } else if (e.tagName === 'circle') {
-          const ring = e.classList.contains('pr'), bp = e.classList.contains('bd');
-          doc.setFillColor(...(ring ? [255, 255, 255] : bp ? rgb(getComputedStyle(e).fill) : DIM));
+          const ring = e.classList.contains('pr');
+          doc.setFillColor(...(ring ? [255, 255, 255] : DIM));
           doc.setDrawColor(...(ring ? INK : [255, 255, 255])); doc.setLineWidth((ring ? 3 : 2) * k);
-          doc.circle(X(e, 'cx'), Y(e, 'cy'), n(e, 'r'), bp ? 'F' : 'FD');
+          doc.circle(X(e, 'cx'), Y(e, 'cy'), n(e, 'r'), 'FD');
         } else if (e.tagName === 'text') {
           const goal = e.classList.contains('goalt');
           font(goal, 9); doc.setTextColor(...(goal ? INK : DIM));
